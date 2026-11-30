@@ -8,13 +8,13 @@
 
   <style>
     :root {
-      --bg-dark: #0d0c0a;
-      --panel-bg: #181512;
-      --panel-border: #332920;
+      --bg-dark: #090807;
+      --panel-bg: #15120f;
+      --panel-border: #31271e;
       --gold: #f5b942;
       --accent: #35b2aa;
       --text-main: #f7efe6;
-      --text-muted: #b8a592;
+      --text-muted: #b7a592;
     }
 
     * {
@@ -26,7 +26,7 @@
     body {
       margin: 0;
       padding: 8px;
-      background: radial-gradient(circle at top, #1f1914 0%, var(--bg-dark) 78%);
+      background: radial-gradient(circle at top, #221a13 0%, var(--bg-dark) 82%);
       color: var(--text-main);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       display: flex;
@@ -36,7 +36,7 @@
 
     .app {
       width: 100%;
-      max-width: 468px;
+      max-width: 472px;
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -186,14 +186,15 @@
     }
 
     .target-thumb {
-      width: 64px;
-      height: 40px;
+      width: 68px;
+      height: 44px;
       border-radius: 7px;
       overflow: hidden;
-      border: 1.5px solid rgba(245, 185, 66, 0.65);
+      border: 1.5px solid rgba(245, 185, 66, 0.7);
       position: relative;
       flex-shrink: 0;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     }
 
     .target-thumb span {
@@ -202,16 +203,16 @@
       right: 3px;
       font-size: 8.5px;
       font-weight: 900;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
       color: #ffd670;
       padding: 1px 4px;
       border-radius: 3px;
     }
 
     .board-frame {
-      background: linear-gradient(145deg, #241b14, #120e0b);
-      border: 2px solid #433223;
-      box-shadow: 0 0 0 1px rgba(53, 178, 170, 0.24), 0 10px 24px rgba(0, 0, 0, 0.6);
+      background: linear-gradient(145deg, #251b13, #100c09);
+      border: 2px solid #443324;
+      box-shadow: 0 0 0 1px rgba(53, 178, 170, 0.24), 0 14px 28px rgba(0, 0, 0, 0.72);
       border-radius: 16px;
       padding: 7px;
     }
@@ -227,7 +228,7 @@
       aspect-ratio: 1.22 / 1;
       border-radius: 8px;
       overflow: hidden;
-      border: 2px solid rgba(255, 224, 178, 0.22);
+      border: 2px solid rgba(255, 224, 178, 0.24);
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
     }
@@ -238,14 +239,14 @@
 
     .tile.selected {
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(53, 178, 170, 0.75);
+      box-shadow: 0 0 0 2px rgba(53, 178, 170, 0.85);
       transform: scale(1.02);
       z-index: 2;
     }
 
     .tile.correct {
       border-color: var(--gold);
-      box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.55);
+      box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.65);
     }
 
     .check-badge {
@@ -262,7 +263,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
     }
 
     .hint-bar {
@@ -408,7 +409,7 @@
       </div>
       <div class="stat-card">
         <div class="stat-label">Hamle</div>
-        <div class="stat-val" id="movesText">5</div>
+        <div class="stat-val" id="movesText">4</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Yıldız</div>
@@ -428,7 +429,7 @@
           <button class="link-action" id="dailyBtn">📅 Günlük</button>
         </div>
         <div class="target-thumb" id="thumbBox" title="Hedef Görünüm">
-          <canvas id="thumbCanvas" width="128" height="80" style="width:100%;height:100%;display:block;"></canvas>
+          <canvas id="thumbCanvas" width="136" height="88" style="width:100%;height:100%;display:block;"></canvas>
           <span>HEDEF</span>
         </div>
       </div>
@@ -463,7 +464,7 @@
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal-box">
       <h3 id="modalTitle" style="margin:0;color:#ffd670;">Hedef Sahne</h3>
-      <canvas id="modalCanvas" width="300" height="200" style="width:100%;border-radius:12px;display:none;"></canvas>
+      <canvas id="modalCanvas" width="320" height="200" style="width:100%;border-radius:12px;display:none;"></canvas>
       <p id="modalDesc" style="margin:0;font-size:13px;color:#e7dacb;line-height:1.45;"></p>
       <div class="modal-actions" id="modalActions">
         <button class="primary-btn" id="modalCloseBtn">Tamam</button>
@@ -472,28 +473,50 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "doku_puzzle_bulmaca_save_v1";
+    const STORAGE_KEY = "doku_puzzle_bulmaca_save_v4";
 
-    // Özgün bölümler: İlk 8 bölüm Yedi Harika + Taç Mahal; devamı çeşitli doku ve sahneler
     const SCENES = [
-      { title: "Keops Piramidi", material: "sandstone", bgA: "#264653", bgB: "#d4a373", accent: "#e9c46a" },
-      { title: "Babil Bahçeleri", material: "terrace", bgA: "#1d3557", bgB: "#52796f", accent: "#a3b18a" },
-      { title: "Zeus Heykeli", material: "marble", bgA: "#2b2d42", bgB: "#8d99ae", accent: "#f4f1de" },
-      { title: "Artemis Tapınağı", material: "marble", bgA: "#355070", bgB: "#b56576", accent: "#f1faee" },
-      { title: "Halikarnas Mozolesi", material: "stone", bgA: "#1b263b", bgB: "#778da9", accent: "#e0e1dd" },
-      { title: "Rodos Heykeli", material: "bronze", bgA: "#1b3b6f", bgB: "#1c7293", accent: "#e08e55" },
-      { title: "İskenderiye Feneri", material: "glass", bgA: "#0d1b2a", bgB: "#168aad", accent: "#ffd166" },
-      { title: "Taç Mahal", material: "marble", bgA: "#2b4c7e", bgB: "#40916c", accent: "#ffffff" },
-      { title: "Turkuaz Vitray Kemer", material: "glass", bgA: "#0f4c5c", bgB: "#5f0f40", accent: "#9a031e" },
-      { title: "Zümrüt Çini Panosu", material: "ceramic", bgA: "#134e4a", bgB: "#0f766e", accent: "#fde68a" },
-      { title: "Bazalt Kanyon", material: "stone", bgA: "#1f2937", bgB: "#4b5563", accent: "#f59e0b" },
-      { title: "Ceviz & Kehribar", material: "wood_epoxy", bgA: "#5c2c10", bgB: "#d97706", accent: "#fef3c7" }
+      { title: "Keops Piramidi", skyA: "#162032", skyB: "#e09f4e", groundA: "#c6823b", groundB: "#6e4218", sun: "#fef08a" },
+      { title: "Babil Bahçeleri", skyA: "#122130", skyB: "#477b72", groundA: "#365647", groundB: "#1b2b24", sun: "#f6bd60" },
+      { title: "Zeus Heykeli", skyA: "#171f36", skyB: "#6b7c93", groundA: "#334155", groundB: "#17202e", sun: "#fef08a" },
+      { title: "Artemis Tapınağı", skyA: "#261a38", skyB: "#a86b7d", groundA: "#4d333f", groundB: "#24171e", sun: "#fbcfe8" },
+      { title: "Halikarnas Mozolesi", skyA: "#111f33", skyB: "#5c7d9e", groundA: "#2b3f54", groundB: "#141e29", sun: "#e2e8f0" },
+      { title: "Rodos Heykeli", skyA: "#0c2740", skyB: "#2882a6", groundA: "#0a4f6e", groundB: "#052636", sun: "#ffd166" },
+      { title: "İskenderiye Feneri", skyA: "#091126", skyB: "#1b6485", groundA: "#0c3b54", groundB: "#061b29", sun: "#ffe082" },
+      { title: "Taç Mahal", skyA: "#163259", skyB: "#6da8a1", groundA: "#2c7370", groundB: "#133635", sun: "#ffffff" },
+      { title: "Turkuaz Vitray Kemer", skyA: "#102645", skyB: "#1c8596", groundA: "#16386e", groundB: "#091e3d", sun: "#90e0ef" },
+      { title: "Zümrüt Çini Panosu", skyA: "#093631", skyB: "#1f8574", groundA: "#0f4f45", groundB: "#05211c", sun: "#fde68a" },
+      { title: "Bazalt Kanyon", skyA: "#141417", skyB: "#575761", groundA: "#27272b", groundB: "#0e0e11", sun: "#f59e0b" },
+      { title: "Ceviz & Kehribar", skyA: "#261308", skyB: "#a8531b", groundA: "#612d0e", groundB: "#261004", sun: "#fbbf24" }
     ];
 
     const SoundFX = {
       enabled: true,
       ctx: null,
       masterGain: null,
+      files: {
+        tap: "assets/sounds/tap.mp3",
+        seat: "assets/sounds/seat.mp3",
+        correct: "assets/sounds/correct.mp3",
+        win: "assets/sounds/win.mp3",
+        warn: "assets/sounds/warn.mp3"
+      },
+      playExternal(key, rate = 1.0) {
+        const src = this.files[key];
+        if (!src) return false;
+        try {
+          const audio = new Audio(src);
+          audio.volume = 0.95;
+          audio.playbackRate = rate;
+          const p = audio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {});
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
       ensureContext() {
         try {
           if (!this.ctx) {
@@ -501,7 +524,7 @@
             if (!AudioCtx) return null;
             this.ctx = new AudioCtx();
             this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = 0.85;
+            this.masterGain.gain.value = 0.92;
             this.masterGain.connect(this.ctx.destination);
           }
           if (this.ctx.state === "suspended") {
@@ -530,29 +553,41 @@
         osc.stop(now + duration + 0.02);
       },
       tap() {
-        this.tone(360, 0.055, "triangle", 0.24, 0);
+        if (!this.enabled) return;
+        this.playExternal("tap", 1.0);
+        this.tone(240, 0.05, "triangle", 0.2, 0);
       },
       swap() {
-        this.heavySeatSound(1.0);
+        if (!this.enabled) return;
+        this.playExternal("seat", 1.0);
+        this.heavySeatSound(1.05);
       },
       correct() {
-        this.heavySeatSound(1.22);
-        this.tone(523.25, 0.13, "triangle", 0.42, 0.02);
-        this.tone(659.25, 0.18, "sine", 0.38, 0.07);
+        if (!this.enabled) return;
+        this.playExternal("correct", 1.0);
+        this.heavySeatSound(1.25);
+        this.tone(440, 0.14, "triangle", 0.36, 0.03);
+        this.tone(554.37, 0.18, "sine", 0.34, 0.08);
       },
       win() {
-        this.heavySeatSound(1.3);
-        this.tone(523.25, 0.15, "triangle", 0.58, 0.04);
-        this.tone(659.25, 0.15, "triangle", 0.58, 0.13);
-        this.tone(783.99, 0.15, "triangle", 0.58, 0.22);
-        this.tone(1046.5, 0.32, "sine", 0.58, 0.31);
+        if (!this.enabled) return;
+        this.playExternal("win", 1.0);
+        this.heavySeatSound(1.35);
+        this.tone(440, 0.16, "triangle", 0.5, 0.04);
+        this.tone(554.37, 0.16, "triangle", 0.5, 0.14);
+        this.tone(659.25, 0.18, "triangle", 0.5, 0.24);
+        this.tone(880, 0.35, "sine", 0.52, 0.34);
       },
       reward() {
-        this.tone(587.33, 0.13, "triangle", 0.55, 0);
-        this.tone(880.0, 0.24, "sine", 0.55, 0.08);
+        if (!this.enabled) return;
+        this.playExternal("correct", 1.06);
+        this.tone(523.25, 0.13, "triangle", 0.45, 0);
+        this.tone(783.99, 0.24, "sine", 0.45, 0.08);
       },
       warn() {
-        this.tone(195, 0.18, "triangle", 0.45, 0);
+        if (!this.enabled) return;
+        this.playExternal("warn", 1.0);
+        this.tone(165, 0.2, "triangle", 0.42, 0);
       },
       heavySeatSound(strength = 1.0) {
         if (!this.enabled) return;
@@ -563,54 +598,54 @@
         const bodyOsc = c.createOscillator();
         const bodyGain = c.createGain();
         bodyOsc.type = "triangle";
-        bodyOsc.frequency.setValueAtTime(175 * strength, now);
-        bodyOsc.frequency.exponentialRampToValueAtTime(46, now + 0.15);
+        bodyOsc.frequency.setValueAtTime(160 * strength, now);
+        bodyOsc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
 
         bodyGain.gain.setValueAtTime(0.001, now);
-        bodyGain.gain.linearRampToValueAtTime(Math.min(0.95, 0.78 * strength), now + 0.008);
-        bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        bodyGain.gain.linearRampToValueAtTime(Math.min(0.98, 0.85 * strength), now + 0.008);
+        bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
 
         bodyOsc.connect(bodyGain);
         bodyGain.connect(this.masterGain || c.destination);
         bodyOsc.start(now);
-        bodyOsc.stop(now + 0.17);
+        bodyOsc.stop(now + 0.18);
 
         const subOsc = c.createOscillator();
         const subGain = c.createGain();
         subOsc.type = "sine";
-        subOsc.frequency.setValueAtTime(110, now);
-        subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+        subOsc.frequency.setValueAtTime(98, now);
+        subOsc.frequency.exponentialRampToValueAtTime(34, now + 0.2);
 
         subGain.gain.setValueAtTime(0.001, now);
-        subGain.gain.linearRampToValueAtTime(Math.min(0.9, 0.72 * strength), now + 0.006);
-        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        subGain.gain.linearRampToValueAtTime(Math.min(0.95, 0.8 * strength), now + 0.006);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
 
         subOsc.connect(subGain);
         subGain.connect(this.masterGain || c.destination);
         subOsc.start(now);
-        subOsc.stop(now + 0.2);
+        subOsc.stop(now + 0.22);
 
         const clickOsc = c.createOscillator();
         const clickGain = c.createGain();
         clickOsc.type = "sine";
-        clickOsc.frequency.setValueAtTime(460, now);
-        clickOsc.frequency.exponentialRampToValueAtTime(125, now + 0.04);
+        clickOsc.frequency.setValueAtTime(390, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
 
         clickGain.gain.setValueAtTime(0.001, now);
-        clickGain.gain.linearRampToValueAtTime(0.35, now + 0.003);
-        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        clickGain.gain.linearRampToValueAtTime(0.38, now + 0.003);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
 
         clickOsc.connect(clickGain);
         clickGain.connect(this.masterGain || c.destination);
         clickOsc.start(now);
-        clickOsc.stop(now + 0.05);
+        clickOsc.stop(now + 0.055);
       }
     };
 
     const state = {
       level: 1,
       score: 0,
-      moves: 5,
+      moves: 4,
       stars: 0,
       selectedIndex: null,
       tiles: []
@@ -647,17 +682,18 @@
       } catch (_) {}
     }
 
+    // Daha zorlayıcı ve kademeli hamle/ızgara dengesi
     function getLevelConfig(lvl) {
       if (lvl <= 10) {
-        return { tier: "1. KADEME", cols: 3, rows: 2, startMoves: 5, adBonusMoves: 1 };
+        return { tier: "1. KADEME", cols: 3, rows: 2, startMoves: 4, adBonusMoves: 1 };
       }
       if (lvl <= 20) {
-        return { tier: "2. KADEME", cols: 3, rows: 3, startMoves: 8, adBonusMoves: 1 };
+        return { tier: "2. KADEME", cols: 3, rows: 3, startMoves: 7, adBonusMoves: 1 };
       }
       if (lvl <= 30) {
-        return { tier: "3. KADEME", cols: 4, rows: 4, startMoves: 14, adBonusMoves: 2 };
+        return { tier: "3. KADEME", cols: 4, rows: 4, startMoves: 12, adBonusMoves: 2 };
       }
-      return { tier: "4. KADEME", cols: 5, rows: 5, startMoves: 24, adBonusMoves: 2 };
+      return { tier: "4. KADEME", cols: 5, rows: 5, startMoves: 20, adBonusMoves: 2 };
     }
 
     function getSceneForLevel(lvl) {
@@ -665,180 +701,402 @@
       return SCENES[idx];
     }
 
-    function drawMaterialSurface(ctx, fullW, fullH, material, scene) {
-      const grad = ctx.createLinearGradient(0, 0, fullW, fullH);
-      grad.addColorStop(0, scene.bgA);
-      grad.addColorStop(1, scene.bgB);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, fullW, fullH);
+    // Atmosferik zemin, güneş ışığı ve zengin doku katmanı
+    function drawAtmosphereAndTexture(ctx, fullW, fullH, lv, scene) {
+      const horizonY = fullH * 0.72;
 
-      if (material === "marble") {
-        for (let i = 0; i < 12; i++) {
-          const y0 = (fullH / 12) * i + ((i * 19) % 14);
-          ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.16)" : "rgba(30,41,59,0.22)";
-          ctx.lineWidth = 1.6 + (i % 3);
-          ctx.beginPath();
-          ctx.moveTo(0, y0);
-          ctx.bezierCurveTo(fullW * 0.33, y0 + 18, fullW * 0.66, y0 - 16, fullW, y0 + 8);
-          ctx.stroke();
-        }
-      } else if (material === "ceramic") {
-        ctx.strokeStyle = "rgba(253, 230, 138, 0.16)";
-        ctx.lineWidth = 1.5;
-        const step = 36;
-        for (let x = 0; x < fullW; x += step) {
-          for (let y = 0; y < fullH; y += step) {
-            ctx.strokeRect(x + 4, y + 4, step - 8, step - 8);
-          }
-        }
-      } else if (material === "glass") {
-        ctx.fillStyle = "rgba(255,255,255,0.08)";
-        for (let i = 0; i < 6; i++) {
-          ctx.beginPath();
-          ctx.moveTo((i * fullW) / 6, 0);
-          ctx.lineTo(((i + 1.4) * fullW) / 6, 0);
-          ctx.lineTo(((i + 0.6) * fullW) / 6, fullH);
-          ctx.lineTo(((i - 0.8) * fullW) / 6, fullH);
-          ctx.closePath();
-          ctx.fill();
-        }
-      } else if (material === "stone" || material === "terrace" || material === "bronze" || material === "sandstone") {
-        const rowsCount = 6;
-        for (let r = 1; r < rowsCount; r++) {
-          const ry = (fullH / rowsCount) * r;
-          ctx.strokeStyle = "rgba(255,255,255,0.12)";
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.moveTo(0, ry);
-          ctx.lineTo(fullW, ry);
-          ctx.stroke();
-        }
-      } else {
-        for (let g = 0; g < 22; g++) {
-          const gy = (fullH / 22) * g;
-          ctx.strokeStyle = g % 2 === 0 ? "rgba(35,15,4,0.28)" : "rgba(255,224,185,0.12)";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.bezierCurveTo(fullW * 0.3, gy + 7, fullW * 0.7, gy - 7, fullW, gy);
-          ctx.stroke();
-        }
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, scene.skyA);
+      skyGrad.addColorStop(1, scene.skyB);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, fullW, horizonY);
+
+      const sunX = fullW * 0.75;
+      const sunY = horizonY * 0.34;
+      const sunRadius = Math.min(fullW, fullH) * 0.18;
+      const glow = ctx.createRadialGradient(sunX, sunY, sunRadius * 0.1, sunX, sunY, sunRadius * 2.5);
+      glow.addColorStop(0, scene.sun);
+      glow.addColorStop(0.35, "rgba(255, 240, 190, 0.32)");
+      glow.addColorStop(1, "rgba(255, 240, 190, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, fullW, horizonY);
+
+      // Uzak siluet katmanları
+      ctx.fillStyle = "rgba(12, 15, 22, 0.28)";
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(fullW * 0.16, horizonY - fullH * 0.1);
+      ctx.lineTo(fullW * 0.34, horizonY - fullH * 0.04);
+      ctx.lineTo(fullW * 0.56, horizonY - fullH * 0.13);
+      ctx.lineTo(fullW * 0.8, horizonY - fullH * 0.05);
+      ctx.lineTo(fullW, horizonY - fullH * 0.09);
+      ctx.lineTo(fullW, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Zemin gradyanı
+      const gndGrad = ctx.createLinearGradient(0, horizonY, 0, fullH);
+      gndGrad.addColorStop(0, scene.groundA);
+      gndGrad.addColorStop(1, scene.groundB);
+      ctx.fillStyle = gndGrad;
+      ctx.fillRect(0, horizonY, fullW, fullH - horizonY);
+
+      // Doku damarları ve yüzey derinliği
+      ctx.save();
+      for (let i = 0; i < 24; i++) {
+        const y = (fullH / 24) * i + ((i * 13) % 9);
+        ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.18)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(fullW * 0.35, y + 7, fullW * 0.65, y - 7, fullW, y + 2);
+        ctx.stroke();
       }
-
-      ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
-      ctx.fillRect(0, fullH * 0.76, fullW, fullH * 0.24);
+      ctx.restore();
     }
 
-    function drawLandmarkOrShape(ctx, fullW, fullH, lv, scene) {
+    // Daha büyük, daha dolgun ve detaylı merkez yapılar
+    function drawDetailedMonument(ctx, fullW, fullH, lv, scene) {
       ctx.save();
       const cx = fullW * 0.5;
-      const cy = fullH * 0.48;
-      const sc = Math.min(fullW, fullH) / 150;
-      ctx.translate(cx, cy);
+      const baseY = fullH * 0.77;
+      const sc = Math.min(fullW, fullH) / 118;
+
+      ctx.translate(cx, baseY);
       ctx.scale(sc, sc);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      const light = "#fffbeb";
-      const gold = "#f5b942";
-      const line = "#1f140c";
+      // Zemin gölgesi
+      const shadowGrad = ctx.createRadialGradient(0, 6, 10, 0, 6, 92);
+      shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.58)");
+      shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = shadowGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 92, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-      const poly = (pts, fill, stroke = line, lw = 2.4) => {
+      const key = ((lv - 1) % 8) + 1;
+
+      if (key === 1) {
+        // 1. KEOPS PİRAMİDİ
+        const litGrad = ctx.createLinearGradient(-74, -76, 0, 4);
+        litGrad.addColorStop(0, "#fae09c");
+        litGrad.addColorStop(1, "#c88639");
+
+        const shadeGrad = ctx.createLinearGradient(0, -76, 74, 4);
+        shadeGrad.addColorStop(0, "#965b1d");
+        shadeGrad.addColorStop(1, "#542f0b");
+
+        ctx.fillStyle = litGrad;
         ctx.beginPath();
-        pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.moveTo(0, -76);
+        ctx.lineTo(-74, 4);
+        ctx.lineTo(0, 4);
         ctx.closePath();
-        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-      };
+        ctx.fill();
 
-      const ring = (x, y, r, fill, stroke = line, lw = 2.2) => {
+        ctx.fillStyle = shadeGrad;
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-      };
+        ctx.moveTo(0, -76);
+        ctx.lineTo(0, 4);
+        ctx.lineTo(74, 4);
+        ctx.closePath();
+        ctx.fill();
 
-      switch (lv) {
-        case 1:
-          poly([[-54, 34], [0, -34], [0, 34]], "#e9c46a");
-          poly([[0, -34], [54, 34], [0, 34]], "#c68b3c");
-          poly([[-66, 34], [66, 34], [66, 44], [-66, 44]], "#a97142");
-          break;
-        case 2:
-          poly([[-54, 24], [54, 24], [54, 42], [-54, 42]], "#8d6e63");
-          poly([[-40, 4], [40, 4], [40, 24], [-40, 24]], "#52b788");
-          poly([[-24, -16], [24, -16], [24, 4], [-24, 4]], "#74c69d");
-          ring(-28, 14, 7, "#40916c", line, 1.8);
-          ring(28, 14, 7, "#40916c", line, 1.8);
-          break;
-        case 3:
-          poly([[-36, 26], [36, 26], [36, 42], [-36, 42]], "#adb5bd");
-          poly([[-22, -12], [22, -12], [22, 26], [-22, 26]], "#f4f1de");
-          ring(0, -24, 13, gold, line, 2.2);
-          poly([[-30, -8], [-22, -8], [-22, 16], [-30, 16]], gold);
-          poly([[22, -8], [30, -8], [30, 16], [22, 16]], gold);
-          break;
-        case 4:
-          poly([[-54, -14], [54, -14], [0, -40]], light);
-          poly([[-48, -14], [48, -14], [48, -4], [-48, -4]], "#e9ecef");
-          for (const sx of [-34, -12, 12, 34]) {
-            poly([[sx - 6, -4], [sx + 6, -4], [sx + 6, 34], [sx - 6, 34]], light);
-          }
-          poly([[-54, 34], [54, 34], [54, 44], [-54, 44]], "#ced4da");
-          break;
-        case 5:
-          poly([[-44, 16], [44, 16], [44, 42], [-44, 42]], "#ced4da");
-          poly([[-32, -12], [32, -12], [32, 16], [-32, 16]], "#f8f9fa");
-          poly([[-36, -12], [36, -12], [0, -38]], gold);
-          break;
-        case 6:
-          poly([[-36, 34], [36, 34], [28, 44], [-28, 44]], "#495057");
-          poly([[-18, 4], [-6, 4], [-10, 34], [-22, 34]], "#e08e55");
-          poly([[6, 4], [18, 4], [22, 34], [10, 34]], "#c97a4b");
-          poly([[-16, -24], [16, -24], [14, 6], [-14, 6]], "#e08e55");
-          ring(0, -34, 9, "#f4a261", line, 2);
-          break;
-        case 7:
-          poly([[-26, 12], [26, 12], [32, 42], [-32, 42]], "#e9ecef");
-          poly([[-18, -14], [18, -14], [22, 12], [-22, 12]], "#f8f9fa");
-          poly([[-12, -32], [12, -32], [14, -14], [-14, -14]], gold);
-          poly([[0, -24], [62, -46], [62, -4]], "rgba(255, 209, 102, 0.34)", null);
-          break;
-        case 8:
-          ctx.fillStyle = light;
+        for (let step = 1; step <= 9; step++) {
+          const t = step / 10;
+          const y = -76 + t * 80;
+          const leftX = -t * 74;
+          const rightX = t * 74;
+          ctx.strokeStyle = "rgba(38, 18, 4, 0.32)";
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.moveTo(-24, -4);
-          ctx.bezierCurveTo(-28, -28, 0, -38, 0, -44);
-          ctx.bezierCurveTo(0, -38, 28, -28, 24, -4);
+          ctx.moveTo(leftX, y);
+          ctx.lineTo(rightX, y);
+          ctx.stroke();
+        }
+      } else if (key === 2) {
+        // 2. BABİL ASMA BAHÇELERİ
+        const tiers = [
+          { y: -14, h: 18, w: 78, c: "#8f6e52" },
+          { y: -32, h: 18, w: 60, c: "#a88363" },
+          { y: -50, h: 18, w: 42, c: "#c29c7a" }
+        ];
+
+        tiers.forEach((tr, idx) => {
+          const g = ctx.createLinearGradient(0, tr.y, 0, tr.y + tr.h);
+          g.addColorStop(0, tr.c);
+          g.addColorStop(1, "#453020");
+          ctx.fillStyle = g;
+          ctx.fillRect(-tr.w, tr.y, tr.w * 2, tr.h);
+
+          const vineCount = 8 + idx * 2;
+          for (let v = 0; v < vineCount; v++) {
+            const vx = -tr.w + 9 + (v / Math.max(1, vineCount - 1)) * (tr.w * 2 - 18);
+            const vLen = 8 + ((v * 5 + idx * 3) % 9);
+            const vGrad = ctx.createLinearGradient(0, tr.y + tr.h - 2, 0, tr.y + tr.h + vLen);
+            vGrad.addColorStop(0, "#40916c");
+            vGrad.addColorStop(1, "#1b4332");
+            ctx.fillStyle = vGrad;
+            ctx.beginPath();
+            ctx.roundRect(vx - 2.8, tr.y + tr.h - 2, 5.6, vLen, 2.8);
+            ctx.fill();
+          }
+        });
+
+        for (const ax of [-52, -26, 0, 26, 52]) {
+          ctx.fillStyle = "#191009";
+          ctx.beginPath();
+          ctx.arc(ax, 4, 7.5, Math.PI, 0);
+          ctx.lineTo(ax + 7.5, 4);
+          ctx.lineTo(ax - 7.5, 4);
           ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = line;
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-          poly([[-44, -4], [44, -4], [44, 28], [-44, 28]], light);
-          poly([[-10, 8], [10, 8], [10, 28], [-10, 28]], "#64748b", line, 1.8);
-          for (const mx of [-56, 56]) {
-            poly([[mx - 4, -22], [mx + 4, -22], [mx + 5, 28], [mx - 5, 28]], "#f1faee");
-          }
-          poly([[-20, 28], [20, 28], [34, 46], [-34, 46]], "#48cae4", line, 1.8);
-          break;
-        default: {
-          const mode = lv % 4;
-          if (mode === 0) {
-            ring(0, 0, 28, "rgba(255,251,235,0.22)", light, 2.8);
-            poly([[0, -20], [18, 0], [0, 20], [-18, 0]], gold);
-          } else if (mode === 1) {
-            poly([[-38, 22], [0, -28], [38, 22]], scene.accent);
-            ring(0, 4, 11, light, line, 2);
-          } else if (mode === 2) {
-            poly([[-34, -24], [34, -24], [34, 24], [-34, 24]], "rgba(255,251,235,0.16)", light, 2.4);
-            ring(0, 0, 16, gold, line, 2.2);
-          } else {
-            poly([[-32, 18], [-16, -24], [0, 6], [16, -24], [32, 18]], scene.accent);
-          }
-          break;
         }
+
+        const foliage = [
+          { x: -26, y: -53, r: 10.5, c: "#2d6a4f" },
+          { x: -10, y: -58, r: 12.5, c: "#40916c" },
+          { x: 10, y: -57, r: 11.5, c: "#52b788" },
+          { x: 26, y: -53, r: 10, c: "#2d6a4f" }
+        ];
+        foliage.forEach((f) => {
+          const fg = ctx.createRadialGradient(f.x - 2, f.y - 3, 1, f.x, f.y, f.r);
+          fg.addColorStop(0, "#95d5b2");
+          fg.addColorStop(0.55, f.c);
+          fg.addColorStop(1, "#1b4332");
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (key === 3) {
+        // 3. ZEUS HEYKELİ
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(-60, -6, 120, 10);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(-50, -13, 100, 7);
+
+        for (const sx of [-48, -32, 32, 48]) {
+          const colGrad = ctx.createLinearGradient(sx - 4.5, 0, sx + 4.5, 0);
+          colGrad.addColorStop(0, "#f8fafc");
+          colGrad.addColorStop(1, "#64748b");
+          ctx.fillStyle = colGrad;
+          ctx.fillRect(sx - 4, -62, 8, 49);
+        }
+
+        ctx.fillStyle = "#b45309";
+        ctx.fillRect(-21, -42, 42, 29);
+        const statueGrad = ctx.createLinearGradient(-14, -72, 14, -13);
+        statueGrad.addColorStop(0, "#fef08a");
+        statueGrad.addColorStop(0.5, "#f59e0b");
+        statueGrad.addColorStop(1, "#92400e");
+        ctx.fillStyle = statueGrad;
+        ctx.beginPath();
+        ctx.arc(0, -63, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(-13, -52, 26, 30, 4.5);
+        ctx.fill();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(-62, -62);
+        ctx.lineTo(0, -84);
+        ctx.lineTo(62, -62);
+        ctx.closePath();
+        ctx.fill();
+      } else if (key === 4) {
+        // 4. ARTEMİS TAPINAĞI
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(-66, -4, 132, 8);
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(-58, -10, 116, 6);
+
+        for (let i = 0; i < 7; i++) {
+          const sx = -50 + (i / 6) * 100;
+          const sg = ctx.createLinearGradient(sx - 4.5, 0, sx + 4.5, 0);
+          sg.addColorStop(0, "#ffffff");
+          sg.addColorStop(1, "#94a3b8");
+          ctx.fillStyle = sg;
+          ctx.fillRect(sx - 4, -54, 8, 44);
+          ctx.fillRect(sx - 6.5, -57, 13, 3.5);
+        }
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(-62, -64, 124, 7);
+        const pedGrad = ctx.createLinearGradient(-66, -86, 66, -64);
+        pedGrad.addColorStop(0, "#ffffff");
+        pedGrad.addColorStop(1, "#94a3b8");
+        ctx.fillStyle = pedGrad;
+        ctx.beginPath();
+        ctx.moveTo(-66, -64);
+        ctx.lineTo(0, -88);
+        ctx.lineTo(66, -64);
+        ctx.closePath();
+        ctx.fill();
+      } else if (key === 5) {
+        // 5. HALİKARNAS MOZOLESİ
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(-48, -20, 96, 24);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(-42, -27, 84, 7);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(-35, -54, 70, 27);
+        for (const sx of [-28, -14, 0, 14, 28]) {
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(sx - 1.8, -52, 3.6, 23);
+        }
+
+        for (let s = 0; s < 4; s++) {
+          const w = 42 - s * 8;
+          const y = -61 - s * 5.5;
+          ctx.fillStyle = s % 2 === 0 ? "#cbd5e1" : "#94a3b8";
+          ctx.fillRect(-w, y, w * 2, 5.5);
+        }
+        ctx.fillStyle = "#f5b942";
+        ctx.fillRect(-3.5, -88, 7, 4.5);
+      } else if (key === 6) {
+        // 6. RODOS HEYKELİ
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(-30, -16, 60, 20);
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(-25, -21, 50, 5);
+
+        const bronze = ctx.createLinearGradient(-18, -78, 20, -21);
+        bronze.addColorStop(0, "#f4a261");
+        bronze.addColorStop(0.55, "#c86d3b");
+        bronze.addColorStop(1, "#6b3216");
+        ctx.fillStyle = bronze;
+
+        ctx.beginPath();
+        ctx.moveTo(-16, -21);
+        ctx.lineTo(-6, -48);
+        ctx.lineTo(6, -48);
+        ctx.lineTo(16, -21);
+        ctx.lineTo(8, -21);
+        ctx.lineTo(0, -38);
+        ctx.lineTo(-8, -21);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.roundRect(-10.5, -70, 21, 25, 4.5);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, -77, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = 1.8;
+        for (let r = 0; r < 7; r++) {
+          const ang = -Math.PI + (r / 6) * Math.PI;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * 8.5, -77 + Math.sin(ang) * 8.5);
+          ctx.lineTo(Math.cos(ang) * 14, -77 + Math.sin(ang) * 14);
+          ctx.stroke();
+        }
+      } else if (key === 7) {
+        // 7. İSKENDERİYE FENERİ
+        const seaGrad = ctx.createLinearGradient(0, 0, 0, 30);
+        seaGrad.addColorStop(0, "#0e7490");
+        seaGrad.addColorStop(1, "#083344");
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(-100, 0, 200, 32);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(-26, -28);
+        ctx.lineTo(26, -28);
+        ctx.lineTo(31, 2);
+        ctx.lineTo(-31, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.moveTo(-18, -58);
+        ctx.lineTo(18, -58);
+        ctx.lineTo(21, -28);
+        ctx.lineTo(-21, -28);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#f5b942";
+        ctx.fillRect(-11, -72, 22, 14);
+
+        const beamGrad = ctx.createLinearGradient(11, -65, 95, -65);
+        beamGrad.addColorStop(0, "rgba(254, 240, 138, 0.62)");
+        beamGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(11, -67);
+        ctx.lineTo(95, -90);
+        ctx.lineTo(95, -34);
+        ctx.lineTo(11, -60);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // 8. TAÇ MAHAL
+        const marbleGrad = ctx.createLinearGradient(-52, -80, 52, 0);
+        marbleGrad.addColorStop(0, "#ffffff");
+        marbleGrad.addColorStop(0.6, "#f1f5f9");
+        marbleGrad.addColorStop(1, "#cbd5e1");
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(-62, -4, 124, 7);
+
+        ctx.fillStyle = marbleGrad;
+        ctx.fillRect(-44, -39, 88, 35);
+
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(-11, -4);
+        ctx.lineTo(-11, -23);
+        ctx.arc(0, -23, 11, Math.PI, 0);
+        ctx.lineTo(11, -4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = marbleGrad;
+        ctx.beginPath();
+        ctx.moveTo(-24, -39);
+        ctx.bezierCurveTo(-28, -62, -9, -74, 0, -83);
+        ctx.bezierCurveTo(9, -74, 28, -62, 24, -39);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -83);
+        ctx.lineTo(0, -92);
+        ctx.stroke();
+
+        for (const mx of [-55, -37, 37, 55]) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(mx - 2.6, -56, 5.2, 52);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.beginPath();
+          ctx.arc(mx, -57, 3, Math.PI, 0);
+          ctx.fill();
+        }
+
+        const poolGrad = ctx.createLinearGradient(0, 3, 0, 28);
+        poolGrad.addColorStop(0, "#38bdf8");
+        poolGrad.addColorStop(1, "#0369a1");
+        ctx.fillStyle = poolGrad;
+        ctx.beginPath();
+        ctx.moveTo(-16, 3);
+        ctx.lineTo(16, 3);
+        ctx.lineTo(28, 28);
+        ctx.lineTo(-28, 28);
+        ctx.closePath();
+        ctx.fill();
       }
+
       ctx.restore();
     }
 
@@ -861,12 +1119,12 @@
         ctx.clearRect(0, 0, w, h);
         ctx.translate(-col * w, -row * h);
 
-        drawMaterialSurface(ctx, fullW, fullH, scene.material, scene);
-        drawLandmarkOrShape(ctx, fullW, fullH, lv, scene);
+        drawAtmosphereAndTexture(ctx, fullW, fullH, lv, scene);
+        drawDetailedMonument(ctx, fullW, fullH, lv, scene);
 
-        ctx.strokeStyle = "rgba(255, 248, 235, 0.42)";
-        ctx.lineWidth = 2.2;
-        ctx.strokeRect(col * w + 1.1, row * h + 1.1, w - 2.2, h - 2.2);
+        ctx.strokeStyle = "rgba(255, 248, 235, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(col * w + 0.75, row * h + 0.75, w - 1.5, h - 1.5);
       } finally {
         ctx.restore();
       }
@@ -923,8 +1181,8 @@
           ].join(";");
 
           const cvs = document.createElement("canvas");
-          cvs.width = 220;
-          cvs.height = 132;
+          cvs.width = 240;
+          cvs.height = 144;
           cvs.style.cssText = "width:100%;height:auto;border-radius:7px;display:block;background:#241c15;";
           drawPiece(cvs, lv, 0, 1, 1);
 
@@ -965,17 +1223,23 @@
       setTimeout(bindLevelBox, 300);
     })();
 
+    // Parçaların hazır doğru yerde başlamasını engelleyen ve karıştırmayı zorlaştıran kurulum
     function setupLevel(lvl) {
       const cfg = getLevelConfig(lvl);
       const total = cfg.cols * cfg.rows;
       const arr = Array.from({ length: total }, (_, i) => i);
 
+      let attempts = 0;
       do {
         for (let i = arr.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [arr[i], arr[j]] = [arr[j], arr[i]];
         }
-      } while (arr.every((v, idx) => v === idx));
+        attempts += 1;
+      } while (
+        attempts < 25 &&
+        (arr.every((v, idx) => v === idx) || arr.filter((v, idx) => v === idx).length > Math.floor(total / 4))
+      );
 
       state.level = lvl;
       state.moves = cfg.startMoves;
