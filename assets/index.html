@@ -3,20 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ahşap ve Epoksi Puzzle</title>
+  <title>Doku Puzzle: Bulmaca</title>
   <script>window.onerror=function(m,u,l){alert("HATA: "+m+" | Satir: "+l);};</script>
 
   <style>
     :root {
-      --bg-dark: #0b0907;
-      --panel-bg: #17120e;
-      --panel-border: #38281b;
-      --wood-light: #d79b60;
-      --wood-mid: #b3733b;
-      --wood-dark: #6c3e1b;
-      --epoxy-teal: #187a7a;
-      --epoxy-light: #35b2aa;
+      --bg-dark: #0d0c0a;
+      --panel-bg: #181512;
+      --panel-border: #332920;
       --gold: #f5b942;
+      --accent: #35b2aa;
       --text-main: #f7efe6;
       --text-muted: #b8a592;
     }
@@ -29,21 +25,21 @@
 
     body {
       margin: 0;
-      padding: 12px;
-      background: radial-gradient(circle at top, #1d150f 0%, var(--bg-dark) 75%);
+      padding: 8px;
+      background: radial-gradient(circle at top, #1f1914 0%, var(--bg-dark) 78%);
       color: var(--text-main);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       display: flex;
       justify-content: center;
-      min-height: 100vh;
+      min-height: 100dvh;
     }
 
     .app {
       width: 100%;
-      max-width: 440px;
+      max-width: 468px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
     }
 
     .top-strip {
@@ -53,35 +49,25 @@
       gap: 6px;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      padding: 6px 10px;
       font-size: 12px;
     }
 
-    .status-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #6ee7b7;
-      font-weight: 600;
+    .brand-title {
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff6e5;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .status-dot::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      flex-shrink: 0;
-    }
-
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .pill-btn {
@@ -89,9 +75,9 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--text-main);
       border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -105,28 +91,28 @@
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      gap: 6px;
     }
 
     .stat-card {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 8px 6px;
+      border-radius: 10px;
+      padding: 6px 4px;
       text-align: center;
     }
 
     .stat-label {
-      font-size: 10px;
-      letter-spacing: 0.6px;
+      font-size: 9.5px;
+      letter-spacing: 0.5px;
       color: var(--text-muted);
       text-transform: uppercase;
       font-weight: 700;
     }
 
     .stat-val {
-      margin-top: 2px;
-      font-size: 15px;
+      margin-top: 1px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--text-main);
     }
@@ -138,11 +124,11 @@
     .scene-card {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .scene-top {
@@ -153,23 +139,23 @@
     }
 
     .level-badge {
-      background: rgba(215, 155, 96, 0.18);
-      border: 1px solid rgba(215, 155, 96, 0.45);
-      color: #f6c88d;
-      font-size: 11px;
+      background: rgba(245, 185, 66, 0.16);
+      border: 1px solid rgba(245, 185, 66, 0.4);
+      color: #ffd670;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 3px 8px;
+      border-radius: 7px;
     }
 
     .correct-badge {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #7ee7b7;
     }
 
     .scene-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #fff;
     }
@@ -179,7 +165,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
     }
 
@@ -193,18 +179,18 @@
       background: none;
       border: none;
       color: #e9c496;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       padding: 0;
     }
 
     .target-thumb {
-      width: 66px;
-      height: 44px;
-      border-radius: 8px;
+      width: 64px;
+      height: 40px;
+      border-radius: 7px;
       overflow: hidden;
-      border: 2px solid rgba(245, 185, 66, 0.65);
+      border: 1.5px solid rgba(245, 185, 66, 0.65);
       position: relative;
       flex-shrink: 0;
       cursor: pointer;
@@ -213,37 +199,37 @@
     .target-thumb span {
       position: absolute;
       bottom: 2px;
-      right: 4px;
-      font-size: 9px;
+      right: 3px;
+      font-size: 8.5px;
       font-weight: 900;
       background: rgba(0, 0, 0, 0.72);
       color: #ffd670;
       padding: 1px 4px;
-      border-radius: 4px;
+      border-radius: 3px;
     }
 
     .board-frame {
-      background: linear-gradient(145deg, #2a190d, #150d07);
-      border: 2px solid #4c301a;
-      box-shadow: 0 0 0 1px rgba(53, 178, 170, 0.28), 0 12px 28px rgba(0, 0, 0, 0.65);
-      border-radius: 18px;
-      padding: 10px;
+      background: linear-gradient(145deg, #241b14, #120e0b);
+      border: 2px solid #433223;
+      box-shadow: 0 0 0 1px rgba(53, 178, 170, 0.24), 0 10px 24px rgba(0, 0, 0, 0.6);
+      border-radius: 16px;
+      padding: 7px;
     }
 
     .board-grid {
       display: grid;
-      gap: 7px;
+      gap: 5px;
       width: 100%;
     }
 
     .tile {
       position: relative;
-      aspect-ratio: 1.15 / 1;
-      border-radius: 10px;
+      aspect-ratio: 1.22 / 1;
+      border-radius: 8px;
       overflow: hidden;
       border: 2px solid rgba(255, 224, 178, 0.22);
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
     }
 
     .tile:active {
@@ -251,57 +237,57 @@
     }
 
     .tile.selected {
-      border-color: #35b2aa;
+      border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(53, 178, 170, 0.75);
       transform: scale(1.02);
       z-index: 2;
     }
 
     .tile.correct {
-      border-color: #f5b942;
+      border-color: var(--gold);
       box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.55);
     }
 
     .check-badge {
       position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 18px;
-      height: 18px;
+      top: 4px;
+      right: 4px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: var(--gold);
       color: #1c1208;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
     .hint-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-muted);
-      padding: 0 4px;
+      padding: 0 3px;
     }
 
     .powerups-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 6px;
     }
 
     .power-btn {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 10px;
+      border-radius: 11px;
+      padding: 8px 10px;
       color: var(--text-main);
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11.5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -311,33 +297,33 @@
     .power-cost {
       background: rgba(245, 185, 66, 0.16);
       color: #ffd670;
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 10.5px;
     }
 
     .reward-btn {
       width: 100%;
       border: none;
-      border-radius: 14px;
-      padding: 13px 14px;
+      border-radius: 12px;
+      padding: 11px 13px;
       background: linear-gradient(90deg, #e09f3e 0%, #f5b942 45%, #249e94 100%);
       color: #120d07;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 6px 20px rgba(36, 158, 148, 0.28);
+      box-shadow: 0 5px 16px rgba(36, 158, 148, 0.25);
     }
 
     .reward-chip {
-      background: rgba(0, 0, 0, 0.22);
+      background: rgba(0, 0, 0, 0.24);
       color: #fff;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
     }
 
     .modal-backdrop {
@@ -347,7 +333,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       z-index: 30;
     }
 
@@ -358,13 +344,13 @@
     .modal-box {
       width: 100%;
       max-width: 360px;
-      background: #1b140e;
-      border: 1px solid #4a3320;
-      border-radius: 18px;
-      padding: 16px;
+      background: #1b1510;
+      border: 1px solid #4a3726;
+      border-radius: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       text-align: center;
     }
 
@@ -379,10 +365,10 @@
       background: linear-gradient(135deg, #27a86b, #1c8554);
       color: #fff;
       border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
+      border-radius: 11px;
+      padding: 10px 13px;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       flex: 1;
     }
@@ -391,10 +377,10 @@
       background: rgba(255, 255, 255, 0.08);
       color: #f7efe6;
       border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 12px;
-      padding: 11px 14px;
+      border-radius: 11px;
+      padding: 10px 13px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       flex: 1;
     }
@@ -403,9 +389,9 @@
 <body>
   <div class="app">
     <div class="top-strip">
-      <div class="status-dot" id="adStatus">Reklam Hazır</div>
+      <div class="brand-title" id="adStatus">Doku Puzzle: Bulmaca</div>
       <div class="top-actions">
-        <button class="pill-btn" id="soundBtn" title="Ses Aç/Kapat">🔊 Ses Açık</button>
+        <button class="pill-btn" id="soundBtn" title="Ses Aç/Kapat">🔊 Ses</button>
         <button class="pill-btn" id="backupBtn">☁️ Yedek</button>
         <button class="pill-btn gold" id="removeAdsBtn">Reklam Kaldır</button>
       </div>
@@ -422,10 +408,10 @@
       </div>
       <div class="stat-card">
         <div class="stat-label">Hamle</div>
-        <div class="stat-val" id="movesText">8</div>
+        <div class="stat-val" id="movesText">5</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Kasa</div>
+        <div class="stat-label">Yıldız</div>
         <div class="stat-val gold" id="chestText">0/9 ★</div>
       </div>
     </div>
@@ -435,14 +421,14 @@
         <span class="level-badge" id="tierBadge">1. KADEME • 3×2</span>
         <span class="correct-badge" id="correctText">0/6 Doğru</span>
       </div>
-      <div class="scene-title" id="sceneTitle">1. Gün Batımı Fiyort &amp; Yelkenli</div>
+      <div class="scene-title" id="sceneTitle">1. Keops Piramidi</div>
       <div class="scene-meta">
         <div class="meta-actions">
-          <button class="link-action" id="goalBtn">🔍 Hedefi Gör</button>
-          <button class="link-action" id="dailyBtn">📅 Günlük Bulmaca</button>
+          <button class="link-action" id="goalBtn">🔍 Hedef</button>
+          <button class="link-action" id="dailyBtn">📅 Günlük</button>
         </div>
-        <div class="target-thumb" id="thumbBox" title="Hedefi Gör">
-          <canvas id="thumbCanvas" width="132" height="88" style="width:100%;height:100%;display:block;"></canvas>
+        <div class="target-thumb" id="thumbBox" title="Hedef Görünüm">
+          <canvas id="thumbCanvas" width="128" height="80" style="width:100%;height:100%;display:block;"></canvas>
           <span>HEDEF</span>
         </div>
       </div>
@@ -453,18 +439,18 @@
     </div>
 
     <div class="hint-bar">
-      <span>Dokun veya seç • Doğru yer yıldızlanır</span>
-      <span id="gridInfo">3×2 Kasa (6 Parça)</span>
+      <span>Parça seçip yer değiştir</span>
+      <span id="gridInfo">3×2 • 6 Parça</span>
     </div>
 
     <div class="powerups-row">
       <button class="power-btn" id="hintBtn">
-        <span>💡 İpucu Al</span>
-        <span class="power-cost">250 Puan</span>
+        <span>💡 İpucu</span>
+        <span class="power-cost">250</span>
       </button>
       <button class="power-btn" id="extraMoveBtn">
         <span>⚡ +2 Hamle</span>
-        <span class="power-cost">350 Puan</span>
+        <span class="power-cost">350</span>
       </button>
     </div>
 
@@ -486,55 +472,22 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "doku_puzzle_bulmaca_save_v1";
+
+    // Özgün bölümler: İlk 8 bölüm Yedi Harika + Taç Mahal; devamı çeşitli doku ve sahneler
     const SCENES = [
-      {
-        title: "Gün Batımı Fiyort & Yelkenli",
-        skyTop: "#e68a3e",
-        skyBot: "#f6c47e",
-        woodA: "#8c4a1b",
-        waterTop: "#1b7f8e",
-        waterBot: "#0d4754",
-        woodB: "#5c2c10",
-        pine: "#183a2c",
-        sail: "#fff7e8",
-        ring: "#ffd17c"
-      },
-      {
-        title: "Zümrüt Epoksi & Çam Vadisi",
-        skyTop: "#2f7a6d",
-        skyBot: "#79c2b0",
-        woodA: "#1b4d44",
-        waterTop: "#0fa37f",
-        waterBot: "#074f3e",
-        woodB: "#4a2e1b",
-        pine: "#0f3822",
-        sail: "#e9fff8",
-        ring: "#7ef5d4"
-      },
-      {
-        title: "Kehribar Gün Doğumu & Kıyı",
-        skyTop: "#d96b27",
-        skyBot: "#f7b24a",
-        woodA: "#7a3812",
-        waterTop: "#c98a2e",
-        waterBot: "#5c3a14",
-        woodB: "#42210b",
-        pine: "#3d2b1f",
-        sail: "#fff2cc",
-        ring: "#ffe082"
-      },
-      {
-        title: "Kuzey Fiyordu & Ahşap Köprü",
-        skyTop: "#3b6998",
-        skyBot: "#8bb8e8",
-        woodA: "#244363",
-        waterTop: "#2b8cbe",
-        waterBot: "#123b5c",
-        woodB: "#5a3821",
-        pine: "#1d3f35",
-        sail: "#f0f8ff",
-        ring: "#a6dcff"
-      }
+      { title: "Keops Piramidi", material: "sandstone", bgA: "#264653", bgB: "#d4a373", accent: "#e9c46a" },
+      { title: "Babil Bahçeleri", material: "terrace", bgA: "#1d3557", bgB: "#52796f", accent: "#a3b18a" },
+      { title: "Zeus Heykeli", material: "marble", bgA: "#2b2d42", bgB: "#8d99ae", accent: "#f4f1de" },
+      { title: "Artemis Tapınağı", material: "marble", bgA: "#355070", bgB: "#b56576", accent: "#f1faee" },
+      { title: "Halikarnas Mozolesi", material: "stone", bgA: "#1b263b", bgB: "#778da9", accent: "#e0e1dd" },
+      { title: "Rodos Heykeli", material: "bronze", bgA: "#1b3b6f", bgB: "#1c7293", accent: "#e08e55" },
+      { title: "İskenderiye Feneri", material: "glass", bgA: "#0d1b2a", bgB: "#168aad", accent: "#ffd166" },
+      { title: "Taç Mahal", material: "marble", bgA: "#2b4c7e", bgB: "#40916c", accent: "#ffffff" },
+      { title: "Turkuaz Vitray Kemer", material: "glass", bgA: "#0f4c5c", bgB: "#5f0f40", accent: "#9a031e" },
+      { title: "Zümrüt Çini Panosu", material: "ceramic", bgA: "#134e4a", bgB: "#0f766e", accent: "#fde68a" },
+      { title: "Bazalt Kanyon", material: "stone", bgA: "#1f2937", bgB: "#4b5563", accent: "#f59e0b" },
+      { title: "Ceviz & Kehribar", material: "wood_epoxy", bgA: "#5c2c10", bgB: "#d97706", accent: "#fef3c7" }
     ];
 
     const SoundFX = {
@@ -548,7 +501,7 @@
             if (!AudioCtx) return null;
             this.ctx = new AudioCtx();
             this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = 0.6;
+            this.masterGain.gain.value = 0.85;
             this.masterGain.connect(this.ctx.destination);
           }
           if (this.ctx.state === "suspended") {
@@ -577,59 +530,122 @@
         osc.stop(now + duration + 0.02);
       },
       tap() {
-        this.tone(420, 0.06, "triangle", 0.25, 0);
+        this.tone(360, 0.055, "triangle", 0.24, 0);
       },
       swap() {
-        this.woodThud();
-        this.tone(330, 0.08, "sine", 0.25, 0.02);
+        this.heavySeatSound(1.0);
       },
       correct() {
-        this.woodThud();
-        this.tone(523.25, 0.13, "triangle", 0.45, 0);
-        this.tone(659.25, 0.18, "sine", 0.4, 0.05);
+        this.heavySeatSound(1.22);
+        this.tone(523.25, 0.13, "triangle", 0.42, 0.02);
+        this.tone(659.25, 0.18, "sine", 0.38, 0.07);
       },
       win() {
-        this.woodThud();
-        this.tone(523.25, 0.15, "triangle", 0.62, 0);
-        this.tone(659.25, 0.15, "triangle", 0.62, 0.09);
-        this.tone(783.99, 0.15, "triangle", 0.62, 0.18);
-        this.tone(1046.5, 0.32, "sine", 0.62, 0.27);
+        this.heavySeatSound(1.3);
+        this.tone(523.25, 0.15, "triangle", 0.58, 0.04);
+        this.tone(659.25, 0.15, "triangle", 0.58, 0.13);
+        this.tone(783.99, 0.15, "triangle", 0.58, 0.22);
+        this.tone(1046.5, 0.32, "sine", 0.58, 0.31);
       },
       reward() {
-        this.tone(587.33, 0.13, "triangle", 0.58, 0);
-        this.tone(880.0, 0.24, "sine", 0.58, 0.08);
+        this.tone(587.33, 0.13, "triangle", 0.55, 0);
+        this.tone(880.0, 0.24, "sine", 0.55, 0.08);
       },
       warn() {
-        this.tone(210, 0.18, "triangle", 0.45, 0);
+        this.tone(195, 0.18, "triangle", 0.45, 0);
       },
-      woodThud() {
+      heavySeatSound(strength = 1.0) {
         if (!this.enabled) return;
         const c = this.ensureContext();
         if (!c) return;
         const now = c.currentTime;
-        const osc = c.createOscillator();
-        const gain = c.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(155, now);
-        osc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.65, now + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        osc.connect(gain);
-        gain.connect(this.masterGain || c.destination);
-        osc.start(now);
-        osc.stop(now + 0.13);
+
+        const bodyOsc = c.createOscillator();
+        const bodyGain = c.createGain();
+        bodyOsc.type = "triangle";
+        bodyOsc.frequency.setValueAtTime(175 * strength, now);
+        bodyOsc.frequency.exponentialRampToValueAtTime(46, now + 0.15);
+
+        bodyGain.gain.setValueAtTime(0.001, now);
+        bodyGain.gain.linearRampToValueAtTime(Math.min(0.95, 0.78 * strength), now + 0.008);
+        bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+        bodyOsc.connect(bodyGain);
+        bodyGain.connect(this.masterGain || c.destination);
+        bodyOsc.start(now);
+        bodyOsc.stop(now + 0.17);
+
+        const subOsc = c.createOscillator();
+        const subGain = c.createGain();
+        subOsc.type = "sine";
+        subOsc.frequency.setValueAtTime(110, now);
+        subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+
+        subGain.gain.setValueAtTime(0.001, now);
+        subGain.gain.linearRampToValueAtTime(Math.min(0.9, 0.72 * strength), now + 0.006);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+        subOsc.connect(subGain);
+        subGain.connect(this.masterGain || c.destination);
+        subOsc.start(now);
+        subOsc.stop(now + 0.2);
+
+        const clickOsc = c.createOscillator();
+        const clickGain = c.createGain();
+        clickOsc.type = "sine";
+        clickOsc.frequency.setValueAtTime(460, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(125, now + 0.04);
+
+        clickGain.gain.setValueAtTime(0.001, now);
+        clickGain.gain.linearRampToValueAtTime(0.35, now + 0.003);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+        clickOsc.connect(clickGain);
+        clickGain.connect(this.masterGain || c.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.05);
       }
     };
 
     const state = {
       level: 1,
       score: 0,
-      moves: 8,
+      moves: 5,
       stars: 0,
       selectedIndex: null,
       tiles: []
     };
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          level: state.level,
+          score: state.score,
+          stars: state.stars,
+          sound: SoundFX.enabled
+        }));
+      } catch (_) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.level === "number") {
+          state.level = Math.max(1, Math.min(50, parsed.level));
+        }
+        if (parsed && typeof parsed.score === "number") {
+          state.score = Math.max(0, parsed.score);
+        }
+        if (parsed && typeof parsed.stars === "number") {
+          state.stars = Math.max(0, Math.min(9, parsed.stars));
+        }
+        if (parsed && typeof parsed.sound === "boolean") {
+          SoundFX.enabled = parsed.sound;
+        }
+      } catch (_) {}
+    }
 
     function getLevelConfig(lvl) {
       if (lvl <= 10) {
@@ -644,14 +660,196 @@
       return { tier: "4. KADEME", cols: 5, rows: 5, startMoves: 24, adBonusMoves: 2 };
     }
 
+    function getSceneForLevel(lvl) {
+      const idx = ((lvl - 1) % SCENES.length + SCENES.length) % SCENES.length;
+      return SCENES[idx];
+    }
+
+    function drawMaterialSurface(ctx, fullW, fullH, material, scene) {
+      const grad = ctx.createLinearGradient(0, 0, fullW, fullH);
+      grad.addColorStop(0, scene.bgA);
+      grad.addColorStop(1, scene.bgB);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, fullW, fullH);
+
+      if (material === "marble") {
+        for (let i = 0; i < 12; i++) {
+          const y0 = (fullH / 12) * i + ((i * 19) % 14);
+          ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.16)" : "rgba(30,41,59,0.22)";
+          ctx.lineWidth = 1.6 + (i % 3);
+          ctx.beginPath();
+          ctx.moveTo(0, y0);
+          ctx.bezierCurveTo(fullW * 0.33, y0 + 18, fullW * 0.66, y0 - 16, fullW, y0 + 8);
+          ctx.stroke();
+        }
+      } else if (material === "ceramic") {
+        ctx.strokeStyle = "rgba(253, 230, 138, 0.16)";
+        ctx.lineWidth = 1.5;
+        const step = 36;
+        for (let x = 0; x < fullW; x += step) {
+          for (let y = 0; y < fullH; y += step) {
+            ctx.strokeRect(x + 4, y + 4, step - 8, step - 8);
+          }
+        }
+      } else if (material === "glass") {
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo((i * fullW) / 6, 0);
+          ctx.lineTo(((i + 1.4) * fullW) / 6, 0);
+          ctx.lineTo(((i + 0.6) * fullW) / 6, fullH);
+          ctx.lineTo(((i - 0.8) * fullW) / 6, fullH);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (material === "stone" || material === "terrace" || material === "bronze" || material === "sandstone") {
+        const rowsCount = 6;
+        for (let r = 1; r < rowsCount; r++) {
+          const ry = (fullH / rowsCount) * r;
+          ctx.strokeStyle = "rgba(255,255,255,0.12)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(0, ry);
+          ctx.lineTo(fullW, ry);
+          ctx.stroke();
+        }
+      } else {
+        for (let g = 0; g < 22; g++) {
+          const gy = (fullH / 22) * g;
+          ctx.strokeStyle = g % 2 === 0 ? "rgba(35,15,4,0.28)" : "rgba(255,224,185,0.12)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.bezierCurveTo(fullW * 0.3, gy + 7, fullW * 0.7, gy - 7, fullW, gy);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      ctx.fillRect(0, fullH * 0.76, fullW, fullH * 0.24);
+    }
+
+    function drawLandmarkOrShape(ctx, fullW, fullH, lv, scene) {
+      ctx.save();
+      const cx = fullW * 0.5;
+      const cy = fullH * 0.48;
+      const sc = Math.min(fullW, fullH) / 150;
+      ctx.translate(cx, cy);
+      ctx.scale(sc, sc);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      const light = "#fffbeb";
+      const gold = "#f5b942";
+      const line = "#1f140c";
+
+      const poly = (pts, fill, stroke = line, lw = 2.4) => {
+        ctx.beginPath();
+        pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      };
+
+      const ring = (x, y, r, fill, stroke = line, lw = 2.2) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      };
+
+      switch (lv) {
+        case 1:
+          poly([[-54, 34], [0, -34], [0, 34]], "#e9c46a");
+          poly([[0, -34], [54, 34], [0, 34]], "#c68b3c");
+          poly([[-66, 34], [66, 34], [66, 44], [-66, 44]], "#a97142");
+          break;
+        case 2:
+          poly([[-54, 24], [54, 24], [54, 42], [-54, 42]], "#8d6e63");
+          poly([[-40, 4], [40, 4], [40, 24], [-40, 24]], "#52b788");
+          poly([[-24, -16], [24, -16], [24, 4], [-24, 4]], "#74c69d");
+          ring(-28, 14, 7, "#40916c", line, 1.8);
+          ring(28, 14, 7, "#40916c", line, 1.8);
+          break;
+        case 3:
+          poly([[-36, 26], [36, 26], [36, 42], [-36, 42]], "#adb5bd");
+          poly([[-22, -12], [22, -12], [22, 26], [-22, 26]], "#f4f1de");
+          ring(0, -24, 13, gold, line, 2.2);
+          poly([[-30, -8], [-22, -8], [-22, 16], [-30, 16]], gold);
+          poly([[22, -8], [30, -8], [30, 16], [22, 16]], gold);
+          break;
+        case 4:
+          poly([[-54, -14], [54, -14], [0, -40]], light);
+          poly([[-48, -14], [48, -14], [48, -4], [-48, -4]], "#e9ecef");
+          for (const sx of [-34, -12, 12, 34]) {
+            poly([[sx - 6, -4], [sx + 6, -4], [sx + 6, 34], [sx - 6, 34]], light);
+          }
+          poly([[-54, 34], [54, 34], [54, 44], [-54, 44]], "#ced4da");
+          break;
+        case 5:
+          poly([[-44, 16], [44, 16], [44, 42], [-44, 42]], "#ced4da");
+          poly([[-32, -12], [32, -12], [32, 16], [-32, 16]], "#f8f9fa");
+          poly([[-36, -12], [36, -12], [0, -38]], gold);
+          break;
+        case 6:
+          poly([[-36, 34], [36, 34], [28, 44], [-28, 44]], "#495057");
+          poly([[-18, 4], [-6, 4], [-10, 34], [-22, 34]], "#e08e55");
+          poly([[6, 4], [18, 4], [22, 34], [10, 34]], "#c97a4b");
+          poly([[-16, -24], [16, -24], [14, 6], [-14, 6]], "#e08e55");
+          ring(0, -34, 9, "#f4a261", line, 2);
+          break;
+        case 7:
+          poly([[-26, 12], [26, 12], [32, 42], [-32, 42]], "#e9ecef");
+          poly([[-18, -14], [18, -14], [22, 12], [-22, 12]], "#f8f9fa");
+          poly([[-12, -32], [12, -32], [14, -14], [-14, -14]], gold);
+          poly([[0, -24], [62, -46], [62, -4]], "rgba(255, 209, 102, 0.34)", null);
+          break;
+        case 8:
+          ctx.fillStyle = light;
+          ctx.beginPath();
+          ctx.moveTo(-24, -4);
+          ctx.bezierCurveTo(-28, -28, 0, -38, 0, -44);
+          ctx.bezierCurveTo(0, -38, 28, -28, 24, -4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = line;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          poly([[-44, -4], [44, -4], [44, 28], [-44, 28]], light);
+          poly([[-10, 8], [10, 8], [10, 28], [-10, 28]], "#64748b", line, 1.8);
+          for (const mx of [-56, 56]) {
+            poly([[mx - 4, -22], [mx + 4, -22], [mx + 5, 28], [mx - 5, 28]], "#f1faee");
+          }
+          poly([[-20, 28], [20, 28], [34, 46], [-34, 46]], "#48cae4", line, 1.8);
+          break;
+        default: {
+          const mode = lv % 4;
+          if (mode === 0) {
+            ring(0, 0, 28, "rgba(255,251,235,0.22)", light, 2.8);
+            poly([[0, -20], [18, 0], [0, 20], [-18, 0]], gold);
+          } else if (mode === 1) {
+            poly([[-38, 22], [0, -28], [38, 22]], scene.accent);
+            ring(0, 4, 11, light, line, 2);
+          } else if (mode === 2) {
+            poly([[-34, -24], [34, -24], [34, 24], [-34, 24]], "rgba(255,251,235,0.16)", light, 2.4);
+            ring(0, 0, 16, gold, line, 2.2);
+          } else {
+            poly([[-32, 18], [-16, -24], [0, 6], [16, -24], [32, 18]], scene.accent);
+          }
+          break;
+        }
+      }
+      ctx.restore();
+    }
+
     function drawPiece(canvas, sceneIdx, pieceIdx, cols, rows) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       const w = canvas.width;
       const h = canvas.height;
-      const sceneIndex = ((sceneIdx - 1) % SCENES.length + SCENES.length) % SCENES.length;
-      const lvlNum = (typeof state !== "undefined" && state.level) ? state.level : sceneIdx;
+      const lv = Math.max(1, Math.min(50, Math.abs(Number(sceneIdx) || 1)));
+      const scene = getSceneForLevel(lv);
 
       const col = pieceIdx % cols;
       const row = Math.floor(pieceIdx / cols);
@@ -663,485 +861,12 @@
         ctx.clearRect(0, 0, w, h);
         ctx.translate(-col * w, -row * h);
 
-        const woodPalettes = [
-          { base: "#9c6234", mid: "#7e4921", dark: "#4b270e", light: "#c28550", sap: "#d8a16c" },
-          { base: "#8b5229", mid: "#6c3b19", dark: "#3e1f0a", light: "#b57442", sap: "#cf935f" },
-          { base: "#a96d3b", mid: "#875126", dark: "#522b10", light: "#cc915b", sap: "#e0ad78" },
-          { base: "#7c4723", mid: "#5e3214", dark: "#361a08", light: "#a36537", sap: "#be8352" }
-        ];
+        drawMaterialSurface(ctx, fullW, fullH, scene.material, scene);
+        drawLandmarkOrShape(ctx, fullW, fullH, lv, scene);
 
-        const epoxyPalettes = [
-          { top: "#0ea5e9", bot: "#0369a1", glow: "rgba(186,230,253,0.85)", swirl: "rgba(224,242,254,0.45)" },
-          { top: "#10b981", bot: "#065f46", glow: "rgba(167,243,208,0.85)", swirl: "rgba(209,250,229,0.45)" },
-          { top: "#f59e0b", bot: "#b45309", glow: "rgba(253,230,138,0.85)", swirl: "rgba(254,243,199,0.45)" },
-          { top: "#8b5cf6", bot: "#5b21b6", glow: "rgba(221,214,254,0.85)", swirl: "rgba(237,233,254,0.45)" },
-          { top: "#14b8a6", bot: "#115e59", glow: "rgba(153,246,228,0.85)", swirl: "rgba(204,251,241,0.45)" }
-        ];
-
-        const lv = Math.max(1, Math.min(50, Math.abs(Number(lvlNum) || 1)));
-        const wood = woodPalettes[(lv - 1) % woodPalettes.length];
-        const epoxy = epoxyPalettes[(lv * 3) % epoxyPalettes.length];
-
-        // 1. ORGANİK MASİF AHŞAP TABANI
-        const baseGrad = ctx.createLinearGradient(0, 0, fullW * 0.25, fullH);
-        baseGrad.addColorStop(0, wood.light);
-        baseGrad.addColorStop(0.32, wood.base);
-        baseGrad.addColorStop(0.68, wood.mid);
-        baseGrad.addColorStop(1, wood.dark);
-        ctx.fillStyle = baseGrad;
-        ctx.fillRect(0, 0, fullW, fullH);
-
-        const plankCount = 3 + (lv % 2);
-        const plankH = fullH / plankCount;
-        for (let p = 0; p < plankCount; p++) {
-          const py = p * plankH;
-          ctx.fillStyle = (p % 2 === 1) ? "rgba(42, 20, 6, 0.14)" : "rgba(255, 224, 185, 0.08)";
-          ctx.fillRect(0, py, fullW, plankH);
-          if (p > 0) {
-            ctx.strokeStyle = "rgba(38, 16, 5, 0.36)";
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(0, py);
-            ctx.lineTo(fullW, py);
-            ctx.stroke();
-          }
-        }
-
-        const grainLines = 34;
-        for (let g = 0; g < grainLines; g++) {
-          const gy = (fullH / grainLines) * g + ((g * 7) % 5) - 2;
-          const amp1 = 5 + ((g + lv) % 9);
-          const amp2 = -4 - ((g * 3 + lv) % 8);
-          ctx.strokeStyle = g % 3 === 0 ? "rgba(48, 22, 7, 0.34)" : "rgba(235, 186, 134, 0.16)";
-          ctx.lineWidth = g % 4 === 0 ? 1.8 : 0.95;
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.bezierCurveTo(
-            fullW * 0.28, gy + amp1,
-            fullW * 0.68, gy + amp2,
-            fullW, gy + ((g % 3) - 1) * 3
-          );
-          ctx.stroke();
-        }
-
-        const knotX = fullW * (0.24 + ((lv * 37) % 52) / 100);
-        const knotY = fullH * (0.28 + ((lv * 53) % 44) / 100);
-        for (let k = 1; k <= 5; k++) {
-          ctx.strokeStyle = k === 1 ? "rgba(42, 18, 5, 0.55)" : "rgba(56, 25, 8, 0.28)";
-          ctx.lineWidth = k === 1 ? 2.2 : 1.2;
-          ctx.beginPath();
-          ctx.ellipse(knotX, knotY, k * 11, k * 4.2, ((lv % 5) - 2) * 0.08, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.fillStyle = wood.dark;
-        ctx.beginPath();
-        ctx.ellipse(knotX, knotY, 6, 2.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(35, 15, 4, 0.18)";
-        for (let d = 0; d < 45; d++) {
-          const dx = ((d * 97 + lv * 31) % 1000) / 1000 * fullW;
-          const dy = ((d * 61 + lv * 17) % 1000) / 1000 * fullH;
-          ctx.fillRect(dx, dy, 5 + (d % 6), 1.1);
-        }
-
-        // 2. EPOKSİ REÇİNE NEHRİ / HAVUZU
-        const riverMode = (lv - 1) % 4;
-        const epoxyGrad = ctx.createLinearGradient(0, 0, fullW, fullH);
-        epoxyGrad.addColorStop(0, epoxy.top);
-        epoxyGrad.addColorStop(1, epoxy.bot);
-
-        ctx.save();
-        try {
-          ctx.beginPath();
-          if (riverMode === 0) {
-            ctx.moveTo(0, fullH * 0.62);
-            ctx.bezierCurveTo(fullW * 0.35, fullH * 0.48, fullW * 0.65, fullH * 0.72, fullW, fullH * 0.56);
-            ctx.lineTo(fullW, fullH);
-            ctx.lineTo(0, fullH);
-          } else if (riverMode === 1) {
-            ctx.ellipse(fullW * 0.5, fullH * 0.52, fullW * 0.38, fullH * 0.33, 0, 0, Math.PI * 2);
-          } else if (riverMode === 2) {
-            ctx.moveTo(fullW * 0.18, 0);
-            ctx.bezierCurveTo(fullW * 0.42, fullH * 0.38, fullW * 0.22, fullH * 0.68, fullW * 0.45, fullH);
-            ctx.lineTo(fullW * 0.85, fullH);
-            ctx.bezierCurveTo(fullW * 0.62, fullH * 0.65, fullW * 0.82, fullH * 0.35, fullW * 0.58, 0);
-          } else {
-            ctx.moveTo(0, fullH * 0.24);
-            ctx.bezierCurveTo(fullW * 0.32, fullH * 0.14, fullW * 0.68, fullH * 0.34, fullW, fullH * 0.2);
-            ctx.lineTo(fullW, fullH * 0.82);
-            ctx.bezierCurveTo(fullW * 0.68, fullH * 0.92, fullW * 0.32, fullH * 0.72, 0, fullH * 0.84);
-          }
-          ctx.closePath();
-          ctx.fillStyle = epoxyGrad;
-          ctx.fill();
-
-          ctx.strokeStyle = epoxy.glow;
-          ctx.lineWidth = 5.0;
-          ctx.stroke();
-
-          ctx.clip();
-          ctx.strokeStyle = epoxy.swirl;
-          ctx.lineWidth = 2.6;
-          for (let s = 0; s < 4; s++) {
-            const sy = fullH * (0.22 + s * 0.18);
-            ctx.beginPath();
-            ctx.moveTo(0, sy);
-            ctx.bezierCurveTo(fullW * 0.33, sy + 14, fullW * 0.66, sy - 14, fullW, sy);
-            ctx.stroke();
-          }
-        } finally {
-          ctx.restore();
-        }
-
-        // 3. 50 BÖLÜME ÖZEL ŞEKİLLER + 50. BÖLÜM TÜRK BAYRAĞI
-        ctx.save();
-        try {
-          const cx = fullW * 0.5;
-          const cy = fullH * 0.5;
-          const sc = Math.min(fullW, fullH) / 145;
-
-          ctx.translate(cx, cy);
-          ctx.scale(sc, sc);
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-
-          const light = "#fffbeb";
-          const gold = "#fde047";
-          const accent = "#fb7185";
-          const sky = "#38bdf8";
-          const mint = "#34d399";
-          const darkLine = "#261206";
-
-          const poly = (pts, fill, stroke = darkLine, lw = 2.3) => {
-            ctx.beginPath();
-            pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-            ctx.closePath();
-            if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-          };
-
-          const ring = (x, y, r, fill, stroke = darkLine, lw = 2.3) => {
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-          };
-
-          const isoBox = (ox, oy, dx, dy, hBox, cTop, cLeft, cRight) => {
-            poly([[ox, oy - hBox], [ox + dx, oy - dy - hBox], [ox, oy - dy * 2 - hBox], [ox - dx, oy - dy - hBox]], cTop);
-            poly([[ox - dx, oy - dy - hBox], [ox, oy - hBox], [ox, oy], [ox - dx, oy - dy]], cLeft);
-            poly([[ox, oy - hBox], [ox + dx, oy - dy - hBox], [ox + dx, oy - dy], [ox, oy]], cRight);
-          };
-
-          switch (lv) {
-            case 1:
-              isoBox(0, 22, 30, 15, 32, light, gold, "#d97706");
-              break;
-            case 2:
-              poly([[-44,12],[-41,-3],[-17,-6],[-5,-21],[21,-21],[34,-5],[46,1],[46,12]], light);
-              poly([[-10,-17],[2,-17],[2,-7],[-10,-7]], sky, darkLine, 1.8);
-              poly([[6,-17],[19,-17],[24,-7],[6,-7]], sky, darkLine, 1.8);
-              ring(-24, 14, 9.5, "#1e293b", light, 2.2);
-              ring(27, 14, 9.5, "#1e293b", light, 2.2);
-              break;
-            case 3:
-              poly([[0,-36],[-36,22],[0,30]], light);
-              poly([[0,-36],[0,30],[36,22]], gold);
-              break;
-            case 4:
-              ctx.strokeStyle = light; ctx.lineWidth = 6.5;
-              ctx.beginPath(); ctx.moveTo(-54, 18); ctx.quadraticCurveTo(0, -28, 54, 18); ctx.stroke();
-              ctx.strokeStyle = darkLine; ctx.lineWidth = 2; ctx.stroke();
-              ctx.strokeStyle = gold; ctx.lineWidth = 3.2;
-              ctx.beginPath(); ctx.moveTo(-58, 6); ctx.lineTo(58, 6); ctx.stroke();
-              for (let x = -36; x <= 36; x += 18) { ctx.beginPath(); ctx.moveTo(x, 6); ctx.lineTo(x, -6); ctx.stroke(); }
-              break;
-            case 5:
-              poly([[-24,-18],[24,-18],[24,20],[-24,20]], gold, darkLine, 2.2);
-              ctx.fillStyle = gold; ctx.beginPath(); ctx.ellipse(0, 20, 24, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = light; ctx.beginPath(); ctx.ellipse(0, -18, 24, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              break;
-            case 6:
-              poly([[0,-28],[66,-50],[66,-10]], "rgba(254,240,138,0.38)", null);
-              poly([[-14,26],[-8,-26],[8,-26],[14,26]], light);
-              poly([[-10,-9],[10,-9],[11,2],[-11,2]], accent, darkLine, 1.8);
-              poly([[-9,13],[9,13],[10,22],[-10,22]], accent, darkLine, 1.8);
-              break;
-            case 7:
-              isoBox(-14, 24, 22, 11, 20, light, sky, "#0284c7");
-              isoBox(12, 16, 22, 11, 34, gold, accent, "#be123c");
-              break;
-            case 8:
-              poly([[3,-36],[30,4],[3,4]], light);
-              poly([[-24,-24],[0,4],[-24,4]], gold);
-              poly([[-32,6],[34,6],[24,19],[-22,19]], darkLine, light, 2);
-              break;
-            case 9: {
-              const sg = ctx.createRadialGradient(-10, -12, 4, 0, 0, 32);
-              sg.addColorStop(0, "#ffffff");
-              sg.addColorStop(0.45, gold);
-              sg.addColorStop(1, "#92400e");
-              ring(0, 0, 30, sg, darkLine, 2.4);
-              break;
-            }
-            case 10:
-              ctx.fillStyle = light; ctx.beginPath(); ctx.ellipse(0, -12, 24, 30, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = darkLine; ctx.lineWidth = 2.4; ctx.stroke();
-              ctx.strokeStyle = accent; ctx.lineWidth = 2.2;
-              ctx.beginPath(); ctx.ellipse(0, -12, 10, 30, 0, 0, Math.PI * 2); ctx.stroke();
-              poly([[-9,22],[9,22],[9,34],[-9,34]], darkLine, light, 1.8);
-              break;
-            case 11:
-              poly([[0,-36],[-28,20],[28,20]], gold);
-              ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.ellipse(0, 20, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = darkLine; ctx.lineWidth = 2.2; ctx.stroke();
-              break;
-            case 12:
-              poly([[0,-38],[18,-10],[14,18],[-14,18],[-18,-10]], light);
-              poly([[-14,6],[-26,20],[-14,18]], accent);
-              poly([[14,6],[26,20],[14,18]], accent);
-              ring(0, -8, 7, sky, darkLine, 2);
-              break;
-            case 13:
-              poly([[-24,-22],[0,-32],[24,-22],[24,-10],[0,0],[-24,-10]], light);
-              poly([[-24,-10],[0,0],[0,26],[-24,16]], mint);
-              poly([[0,0],[24,-10],[24,16],[0,26]], "#047857");
-              break;
-            case 14:
-              ring(-7, 0, 26, gold, darkLine, 2);
-              ring(6, -4, 22, darkLine, null);
-              poly([[25,-18],[28,-11],[36,-11],[30,-6],[32,2],[25,-3],[18,2],[20,-6],[14,-11],[22,-11]], light, darkLine, 1.6);
-              break;
-            case 15:
-              isoBox(-18, 26, 16, 8, 14, light, gold, "#b45309");
-              isoBox(0, 22, 16, 8, 26, light, gold, "#b45309");
-              isoBox(18, 18, 16, 8, 38, light, gold, "#b45309");
-              break;
-            case 16:
-              ring(0, 0, 32, "rgba(255,251,235,0.22)", light, 2.8);
-              poly([[0,-24],[6,0],[0,6],[-6,0]], accent, darkLine, 1.8);
-              poly([[0,24],[6,0],[0,-6],[-6,0]], light, darkLine, 1.8);
-              break;
-            case 17:
-              poly([[-42,2],[26,-4],[42,-14],[34,4],[-18,10],[-38,14]], light);
-              poly([[-8,2],[12,-24],[20,-2],[4,6]], gold);
-              poly([[-6,6],[10,22],[16,8]], light);
-              break;
-            case 18:
-              poly([[-26,22],[-26,-2],[4,6],[4,28]], light);
-              poly([[4,28],[4,6],[28,-4],[28,20]], gold);
-              poly([[-30,-2],[-10,-26],[10,6]], accent);
-              poly([[-10,-26],[16,-32],[32,-4],[10,6]], "#e11d48");
-              break;
-            case 19:
-              ctx.fillStyle = gold; ctx.beginPath(); ctx.ellipse(-4, 0, 28, 16, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = darkLine; ctx.lineWidth = 2.4; ctx.stroke();
-              poly([[22,0],[40,-14],[36,0],[40,14]], light);
-              ring(-16, -4, 3.5, darkLine, null);
-              break;
-            case 20:
-              ring(0, 0, 30, gold, darkLine, 2.4);
-              ring(-2, -2, 26, light, null, 0);
-              ring(0, 0, 13, darkLine, darkLine, 2.2);
-              break;
-            case 21:
-              poly([[-18,-26],[18,-26],[14,-4],[-14,-4]], gold);
-              poly([[-3,-4],[3,-4],[3,18],[-3,18]], gold, darkLine, 1.6);
-              poly([[-16,18],[16,18],[20,26],[-20,26]], gold);
-              break;
-            case 22:
-              ctx.strokeStyle = gold; ctx.lineWidth = 3;
-              ctx.beginPath();
-              for (let t = 0; t < 46; t++) {
-                const a = t * 0.35, r = t * 0.95;
-                if (t === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-                else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-              }
-              ctx.stroke();
-              break;
-            case 23:
-              poly([[-20,-14],[0,-26],[20,-14],[12,-4],[-12,-4]], light);
-              poly([[-20,-14],[-12,-4],[0,32]], sky);
-              poly([[-12,-4],[12,-4],[0,32]], "#0284c7");
-              poly([[12,-4],[20,-14],[0,32]], "#0369a1");
-              break;
-            case 24:
-              for (let i = 0; i < 6; i++) {
-                ctx.save(); ctx.rotate(i * Math.PI / 3);
-                ctx.fillStyle = light; ctx.beginPath(); ctx.ellipse(0, -18, 9, 16, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = darkLine; ctx.lineWidth = 1.8; ctx.stroke();
-                ctx.restore();
-              }
-              ring(0, 0, 9, accent, darkLine, 2);
-              break;
-            case 25:
-              poly([[-22,-28],[22,-28],[4,0],[22,28],[-22,28],[-4,0]], "rgba(255,251,235,0.28)", light, 2.5);
-              poly([[-12,12],[12,12],[18,25],[-18,25]], gold, darkLine, 1.6);
-              break;
-            case 26:
-              isoBox(0, 28, 20, 10, 48, light, sky, "#0369a1");
-              break;
-            case 27:
-              ring(0, 0, 28, light, darkLine, 2.2);
-              ring(0, 0, 17, accent, darkLine, 2);
-              ring(0, 0, 7, gold, darkLine, 1.8);
-              break;
-            case 28:
-              poly([[-24,-10],[24,-10],[24,24],[-24,24]], light);
-              poly([[-28,-20],[28,-20],[28,-10],[-28,-10]], accent);
-              poly([[-5,-20],[5,-20],[5,24],[-5,24]], gold, darkLine, 1.6);
-              break;
-            case 29:
-              ring(0, 0, 15, gold, darkLine, 2);
-              ctx.strokeStyle = gold; ctx.lineWidth = 3.2;
-              for (let i = 0; i < 12; i++) {
-                const a = i * Math.PI / 6;
-                ctx.beginPath(); ctx.moveTo(Math.cos(a) * 20, Math.sin(a) * 20); ctx.lineTo(Math.cos(a) * 32, Math.sin(a) * 32); ctx.stroke();
-              }
-              break;
-            case 30:
-              isoBox(0, 20, 16, 8, 36, light, gold, "#b45309");
-              isoBox(-18, 14, 14, 7, 16, light, gold, "#b45309");
-              isoBox(18, 14, 14, 7, 16, light, gold, "#b45309");
-              break;
-            case 31:
-              poly([[6,-34],[-14,-2],[4,-2],[-8,34],[18,-6],[-2,-6]], gold);
-              break;
-            case 32:
-              poly([[-26,18],[0,-10],[26,18]], mint);
-              poly([[-20,2],[0,-24],[20,2]], mint);
-              poly([[-14,-14],[0,-36],[14,-14]], light);
-              poly([[-5,18],[5,18],[5,30],[-5,30]], darkLine, null);
-              break;
-            case 33:
-              ctx.fillStyle = mint; ctx.beginPath(); ctx.ellipse(0, 0, 32, 15, -0.35, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = darkLine; ctx.lineWidth = 2.2; ctx.stroke();
-              ctx.beginPath(); ctx.moveTo(-26, 9); ctx.lineTo(26, -9); ctx.stroke();
-              break;
-            case 34:
-              poly([[-30,-24],[30,-24],[30,24],[-30,24]], light);
-              poly([[-18,-14],[18,-14],[18,14],[-18,14]], darkLine);
-              poly([[-18,-14],[18,-14],[12,-8],[-12,-8]], gold, null);
-              break;
-            case 35:
-              ctx.fillStyle = accent; ctx.beginPath();
-              ctx.moveTo(0, 24);
-              ctx.bezierCurveTo(-42, -2, -26, -32, 0, -12);
-              ctx.bezierCurveTo(26, -32, 42, -2, 0, 24);
-              ctx.fill(); ctx.strokeStyle = light; ctx.lineWidth = 2.2; ctx.stroke();
-              break;
-            case 36:
-              ctx.strokeStyle = light; ctx.lineWidth = 3.2;
-              ctx.beginPath(); ctx.moveTo(-16,-28); ctx.lineTo(-16,28); ctx.moveTo(16,-28); ctx.lineTo(16,28); ctx.stroke();
-              for (let y = -20; y <= 20; y += 10) { ctx.beginPath(); ctx.moveTo(-16, y); ctx.lineTo(16, y); ctx.stroke(); }
-              break;
-            case 37:
-              isoBox(-16, 18, 18, 9, 22, light, mint, "#047857");
-              isoBox(16, 18, 18, 9, 22, light, sky, "#0369a1");
-              break;
-            case 38:
-              ctx.fillStyle = gold; ctx.beginPath();
-              ctx.arc(0, -12, 13, 0, Math.PI * 2); ctx.arc(0, 12, 18, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = darkLine; ctx.lineWidth = 2.2; ctx.stroke();
-              ring(0, 8, 5, darkLine, null);
-              break;
-            case 39:
-              ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(0, 4, 30, Math.PI, 0); ctx.closePath(); ctx.fill();
-              ctx.strokeStyle = light; ctx.lineWidth = 2.2; ctx.stroke();
-              ctx.strokeStyle = light; ctx.lineWidth = 3.2;
-              ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, 26); ctx.arc(6, 26, 6, 0, Math.PI); ctx.stroke();
-              break;
-            case 40:
-              isoBox(-28, 22, 14, 7, 30, light, gold, "#b45309");
-              isoBox(28, 22, 14, 7, 30, light, gold, "#b45309");
-              isoBox(0, 2, 42, 10, 10, light, gold, "#b45309");
-              break;
-            case 41:
-              poly([[0,-32],[28,18],[0,8],[-28,18]], light);
-              break;
-            case 42:
-              ring(-12, 0, 20, null, light, 3.4);
-              ring(12, 0, 20, null, gold, 3.4);
-              break;
-            case 43:
-              poly([[0,-34],[10,-10],[34,-10],[15,6],[22,30],[0,15],[-22,30],[-15,6],[-34,-10],[-10,-10]], gold);
-              poly([[0,-34],[10,-10],[0,0],[-10,-10]], light, darkLine, 1.5);
-              break;
-            case 44:
-              ctx.strokeStyle = light; ctx.lineWidth = 3.4;
-              [-18, -4, 10, 24].forEach((yOff) => {
-                ctx.beginPath(); ctx.moveTo(-46, yOff);
-                ctx.bezierCurveTo(-18, yOff - 13, 18, yOff + 13, 46, yOff); ctx.stroke();
-              });
-              break;
-            case 45:
-              poly([[-18,-28],[-42,20],[-18,26]], light);
-              poly([[-18,-28],[-18,26],[4,20]], gold);
-              poly([[18,-22],[-2,22],[18,28]], light);
-              poly([[18,-22],[18,28],[40,22]], sky);
-              break;
-            case 46:
-              ring(0, 0, 17, null, light, 4.2);
-              for (let i = 0; i < 8; i++) {
-                const a = i * Math.PI / 4;
-                ctx.strokeStyle = gold; ctx.lineWidth = 5;
-                ctx.beginPath(); ctx.moveTo(Math.cos(a) * 17, Math.sin(a) * 17); ctx.lineTo(Math.cos(a) * 28, Math.sin(a) * 28); ctx.stroke();
-              }
-              break;
-            case 47:
-              isoBox(0, 26, 34, 16, 12, light, gold, "#b45309");
-              isoBox(0, 14, 24, 11, 12, light, gold, "#b45309");
-              isoBox(0, 2, 14, 6, 12, light, gold, "#b45309");
-              break;
-            case 48:
-              poly(Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4) * 34, Math.sin(i * Math.PI / 4) * 34]), "rgba(255,251,235,0.24)", light, 2.8);
-              ring(0, 0, 14, accent, darkLine, 2);
-              break;
-            case 49:
-              poly([[-32,16],[-36,-14],[-14,2],[0,-24],[14,2],[36,-14],[32,16]], gold);
-              break;
-            case 50:
-            default: {
-              const fw = 98;
-              const fh = 65;
-              const fx = -fw / 2;
-              const fy = -fh / 2;
-
-              poly([[fx, fy], [fx + fw, fy], [fx + fw, fy + fh], [fx, fy + fh]], "#e30a17", light, 2.4);
-
-              const moonCx = fx + fw * 0.34;
-              const outerR = fh * 0.25;
-              const innerR = fh * 0.2;
-              const innerCx = moonCx + fh * 0.0625;
-
-              ring(moonCx, 0, outerR, light, null, 0);
-              ring(innerCx, 0, innerR, "#e30a17", null, 0);
-
-              const starCx = fx + fw * 0.62;
-              const rOuter = fh * 0.115;
-              const rInner = rOuter * 0.382;
-              const starPts = [];
-              for (let i = 0; i < 10; i++) {
-                const rad = i % 2 === 0 ? rOuter : rInner;
-                const ang = -Math.PI / 2 + (i * Math.PI) / 5;
-                starPts.push([starCx + Math.cos(ang) * rad, Math.sin(ang) * rad]);
-              }
-              poly(starPts, light, null, 0);
-              break;
-            }
-          }
-        } finally {
-          ctx.restore();
-        }
-
-        // 4. PARÇA KENAR ÇERÇEVESİ
-        ctx.strokeStyle = "rgba(255, 248, 235, 0.45)";
-        ctx.lineWidth = 2.6;
-        ctx.strokeRect(col * w + 1.3, row * h + 1.3, w - 2.6, h - 2.6);
-        ctx.strokeStyle = "rgba(38, 16, 5, 0.55)";
-        ctx.lineWidth = 1.3;
-        ctx.strokeRect(col * w + 2.6, row * h + 2.6, w - 5.2, h - 5.2);
+        ctx.strokeStyle = "rgba(255, 248, 235, 0.42)";
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(col * w + 1.1, row * h + 1.1, w - 2.2, h - 2.2);
       } finally {
         ctx.restore();
       }
@@ -1155,22 +880,23 @@
         modal.id = modalId;
         modal.style.cssText = [
           "position:fixed", "inset:0", "z-index:9999", "display:none",
-          "align-items:center", "justify-content:center", "padding:14px",
-          "background:rgba(12,8,5,0.82)", "backdrop-filter:blur(4px)"
+          "align-items:center", "justify-content:center", "padding:12px",
+          "background:rgba(10,8,6,0.85)", "backdrop-filter:blur(4px)"
         ].join(";");
 
         modal.innerHTML = `
-          <div style="width:100%;max-width:520px;max-height:84vh;display:flex;flex-direction:column;background:#23160d;border:1px solid rgba(255,235,205,0.18);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.65);">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(255,235,205,0.12);color:#fff8eb;font-family:inherit;">
-              <strong style="font-size:15px;">Bölümler</strong>
-              <button type="button" id="closeLevelPreviewBtn" style="background:#3a2416;color:#fff8eb;border:1px solid rgba(255,235,205,0.2);border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer;">Kapat</button>
+          <div style="width:100%;max-width:520px;max-height:85vh;display:flex;flex-direction:column;background:#1e1812;border:1px solid rgba(255,235,205,0.18);border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid rgba(255,235,205,0.12);color:#fff8eb;">
+              <strong style="font-size:14px;">Bölümler • İnceleme</strong>
+              <button type="button" id="closeLevelPreviewBtn" style="background:#33271d;color:#fff8eb;border:1px solid rgba(255,235,205,0.2);border-radius:9px;padding:5px 11px;font-size:12px;cursor:pointer;">Kapat</button>
             </div>
-            <div id="levelPreviewGrid" style="padding:12px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;"></div>
+            <div id="levelPreviewGrid" style="padding:10px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;"></div>
           </div>
         `;
         document.body.appendChild(modal);
 
         document.getElementById("closeLevelPreviewBtn").addEventListener("click", () => {
+          SoundFX.tap();
           modal.style.display = "none";
         });
         modal.addEventListener("click", (e) => {
@@ -1179,70 +905,53 @@
       }
 
       function getLevelTitle(lv) {
-        const sc = SCENES[(lv - 1) % SCENES.length];
-        return `${lv}. ${sc ? sc.title : "Bölüm"}`;
-      }
-
-      function selectLevel(lv) {
-        if (typeof setupLevel === "function") {
-          setupLevel(lv);
-        } else if (typeof state !== "undefined") {
-          state.level = lv;
-          if (typeof render === "function") render();
-        }
-        modal.style.display = "none";
+        const sc = getSceneForLevel(lv);
+        return `${lv}. ${sc ? sc.title : "Sahne"}`;
       }
 
       function openLevelPreview() {
         const grid = document.getElementById("levelPreviewGrid");
         grid.innerHTML = "";
 
-        const prevLevel = state.level;
         for (let lv = 1; lv <= 50; lv++) {
-          const card = document.createElement("button");
-          card.type = "button";
+          const card = document.createElement("div");
           card.style.cssText = [
             "display:flex", "flex-direction:column", "align-items:stretch",
-            "text-align:left", "padding:8px", "border-radius:12px",
-            "background:#170e08", "border:1px solid rgba(255,235,205,0.14)",
-            "cursor:pointer", "color:#fff8eb", "gap:6px"
+            "text-align:left", "padding:7px", "border-radius:11px",
+            "background:#14100c", "border:1px solid rgba(255,235,205,0.14)",
+            "color:#fff8eb", "gap:5px", "cursor:default"
           ].join(";");
 
           const cvs = document.createElement("canvas");
           cvs.width = 220;
           cvs.height = 132;
-          cvs.style.cssText = "width:100%;height:auto;border-radius:8px;display:block;background:#3a2416;";
-
-          if (typeof drawPiece === "function") {
-            state.level = lv;
-            drawPiece(cvs, lv, 0, 1, 1);
-          }
+          cvs.style.cssText = "width:100%;height:auto;border-radius:7px;display:block;background:#241c15;";
+          drawPiece(cvs, lv, 0, 1, 1);
 
           const label = document.createElement("div");
           label.textContent = getLevelTitle(lv);
-          label.style.cssText = "font-size:12px;font-weight:600;line-height:1.3;color:#fff8eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+          label.style.cssText = [
+            "font-size:11.5px", "font-weight:700", "line-height:1.25",
+            "color:#fff8eb", "white-space:normal", "word-break:break-word"
+          ].join(";");
 
           card.appendChild(cvs);
           card.appendChild(label);
-          card.addEventListener("click", () => selectLevel(lv));
           grid.appendChild(card);
         }
-        state.level = prevLevel;
 
         modal.style.display = "flex";
       }
 
       function bindLevelBox() {
-        const candidates = Array.from(document.querySelectorAll("div, button, span, section"));
-        const box = candidates.find((el) => {
-          const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-          return el.children.length <= 3 && /BÖLÜM/i.test(txt) && /\/\s*50/.test(txt);
-        });
-        if (box && !box.dataset.previewBound) {
-          box.dataset.previewBound = "1";
-          box.style.cursor = "pointer";
-          box.addEventListener("click", (e) => {
+        const levelBox = document.getElementById("levelText") && document.getElementById("levelText").closest(".stat-card");
+        if (levelBox && !levelBox.dataset.previewBound) {
+          levelBox.dataset.previewBound = "1";
+          levelBox.style.cursor = "pointer";
+          levelBox.title = "Bölümleri İncele";
+          levelBox.addEventListener("click", (e) => {
             e.stopPropagation();
+            SoundFX.tap();
             openLevelPreview();
           });
         }
@@ -1253,7 +962,7 @@
       } else {
         bindLevelBox();
       }
-      setTimeout(bindLevelBox, 400);
+      setTimeout(bindLevelBox, 300);
     })();
 
     function setupLevel(lvl) {
@@ -1272,13 +981,13 @@
       state.moves = cfg.startMoves;
       state.selectedIndex = null;
       state.tiles = arr;
+      saveProgress();
       render();
     }
 
     function grantRewardedMoves() {
       const cfg = getLevelConfig(state.level);
       state.moves += cfg.adBonusMoves;
-      document.getElementById("adStatus").textContent = `+${cfg.adBonusMoves} Hamle Eklendi`;
       SoundFX.reward();
       closeModal();
       render();
@@ -1288,12 +997,12 @@
       const cfg = getLevelConfig(state.level);
       SoundFX.warn();
       openModal(
-        "Hamle Sınırı Doldu",
-        `Reklam izleyerek +${cfg.adBonusMoves} hamle kazanıp kaldığınız yerden devam edebilir veya bölümü yeniden başlatabilirsiniz.`,
+        "Hamle Bitti",
+        `Reklam izleyerek +${cfg.adBonusMoves} hamle alabilir veya bölümü yeniden başlatabilirsin.`,
         false,
         [
           {
-            label: `🎬 Reklam İzle (+${cfg.adBonusMoves} Hamle)`,
+            label: `🎬 +${cfg.adBonusMoves} Hamle`,
             className: "primary-btn",
             onClick: () => grantRewardedMoves()
           },
@@ -1326,11 +1035,12 @@
       if (solved) {
         state.score += 300;
         state.stars = Math.min(9, state.stars + 1);
+        saveProgress();
         SoundFX.win();
         const nextLvl = state.level < 50 ? state.level + 1 : 1;
         openModal(
-          "Bölüm Tamamlandı!",
-          `${state.level}. bölümü tamamladınız! +300 puan ve +1 yıldız kazandınız.`,
+          "Bölüm Tamamlandı",
+          `${state.level}. bölüm tamamlandı. +300 puan ve +1 yıldız eklendi.`,
           false,
           [
             {
@@ -1346,6 +1056,7 @@
         return;
       }
 
+      saveProgress();
       if (state.moves <= 0) {
         render();
         onOutOfMoves();
@@ -1357,7 +1068,7 @@
 
     function render() {
       const cfg = getLevelConfig(state.level);
-      const scene = SCENES[(state.level - 1) % SCENES.length];
+      const scene = getSceneForLevel(state.level);
       const total = cfg.cols * cfg.rows;
       const correctCount = state.tiles.filter((val, idx) => val === idx).length;
 
@@ -1368,9 +1079,10 @@
       document.getElementById("tierBadge").textContent = `${cfg.tier} • ${cfg.cols}×${cfg.rows}`;
       document.getElementById("correctText").textContent = `${correctCount}/${total} Doğru`;
       document.getElementById("sceneTitle").textContent = `${state.level}. ${scene.title}`;
-      document.getElementById("gridInfo").textContent = `${cfg.cols}×${cfg.rows} Kasa (${total} Parça)`;
+      document.getElementById("gridInfo").textContent = `${cfg.cols}×${cfg.rows} • ${total} Parça`;
       document.getElementById("rewardBtnLabel").textContent = `🎬 Reklam İzle (+${cfg.adBonusMoves} Hamle)`;
       document.getElementById("rewardChip").textContent = `+${cfg.adBonusMoves} Hamle 🎁`;
+      document.getElementById("soundBtn").textContent = SoundFX.enabled ? "🔊 Ses" : "🔇 Kapalı";
 
       drawPiece(document.getElementById("thumbCanvas"), state.level, 0, 1, 1);
 
@@ -1386,7 +1098,7 @@
 
         const c = document.createElement("canvas");
         c.width = 160;
-        c.height = 140;
+        c.height = 132;
         c.style.width = "100%";
         c.style.height = "100%";
         c.style.display = "block";
@@ -1401,6 +1113,7 @@
         }
 
         tile.addEventListener("click", () => {
+          SoundFX.ensureContext();
           if (state.selectedIndex === null) {
             state.selectedIndex = idx;
             SoundFX.tap();
@@ -1453,11 +1166,16 @@
       document.getElementById("modalBackdrop").classList.remove("open");
     }
 
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+
     document.getElementById("soundBtn").addEventListener("click", () => {
       SoundFX.enabled = !SoundFX.enabled;
+      saveProgress();
       const btn = document.getElementById("soundBtn");
       if (SoundFX.enabled) {
-        btn.textContent = "🔊 Ses Açık";
+        btn.textContent = "🔊 Ses";
         SoundFX.correct();
       } else {
         btn.textContent = "🔇 Kapalı";
@@ -1466,20 +1184,21 @@
 
     document.getElementById("goalBtn").addEventListener("click", () => {
       SoundFX.tap();
-      const scene = SCENES[(state.level - 1) % SCENES.length];
-      openModal("Hedef Sahne", `${state.level}. ${scene.title} — tüm parçaları doğru konumuna yerleştirin.`, true);
+      const scene = getSceneForLevel(state.level);
+      openModal("Hedef Sahne", `${state.level}. ${scene.title}`, true);
     });
     document.getElementById("thumbBox").addEventListener("click", () => document.getElementById("goalBtn").click());
 
     document.getElementById("dailyBtn").addEventListener("click", () => {
       SoundFX.tap();
-      openModal("Günlük Bulmaca", "Bugünün özel ahşap ve epoksi sahnesi aktif! Bölümü tamamlayarak ekstra yıldız toplayabilirsiniz.", false);
+      const scene = getSceneForLevel(state.level);
+      openModal("Günlük Sahne", `Aktif sahne: ${scene.title}.`, false);
     });
 
     document.getElementById("hintBtn").addEventListener("click", () => {
       if (state.score < 250) {
         SoundFX.warn();
-        openModal("Yetersiz Puan", "İpucu almak için 250 puana ihtiyacınız var.", false);
+        openModal("Puan Yetersiz", "İpucu için 250 puan gerekli.", false);
         return;
       }
       const wrongIdx = state.tiles.findIndex((v, i) => v !== i);
@@ -1487,6 +1206,7 @@
         const targetPos = state.tiles.indexOf(wrongIdx);
         state.score -= 250;
         [state.tiles[wrongIdx], state.tiles[targetPos]] = [state.tiles[targetPos], state.tiles[wrongIdx]];
+        saveProgress();
         SoundFX.correct();
         render();
       }
@@ -1495,11 +1215,12 @@
     document.getElementById("extraMoveBtn").addEventListener("click", () => {
       if (state.score < 350) {
         SoundFX.warn();
-        openModal("Yetersiz Puan", "+2 Hamle için 350 puana ihtiyacınız var.", false);
+        openModal("Puan Yetersiz", "+2 Hamle için 350 puan gerekli.", false);
         return;
       }
       state.score -= 350;
       state.moves += 2;
+      saveProgress();
       SoundFX.correct();
       render();
     });
@@ -1509,13 +1230,14 @@
     });
 
     document.getElementById("backupBtn").addEventListener("click", () => {
+      saveProgress();
       SoundFX.tap();
-      openModal("İlerleme Kaydedildi", `Bölüm ${state.level}/50, ${state.score} Puan ve ${state.stars}/9 Yıldız yerel olarak kaydedildi.`, false);
+      openModal("Yedek Durumu", `Bölüm ${state.level}/50 • ${state.score} Puan • ${state.stars}/9 Yıldız`, false);
     });
 
     document.getElementById("removeAdsBtn").addEventListener("click", () => {
       SoundFX.tap();
-      openModal("Reklam Seçenekleri", "Test ve yayın sürümlerinde reklam kaldırma seçeneği mağaza yapılandırmasıyla bağlanabilir.", false);
+      openModal("Reklam Kaldır", "Mağaza bağlantısı için hazır.", false);
     });
 
     window.addEventListener("error", function (e) {
@@ -1538,7 +1260,8 @@
       }
     };
 
-    setupLevel(1);
+    loadProgress();
+    setupLevel(state.level);
   </script>
 </body>
 </html>
