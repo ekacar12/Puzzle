@@ -682,7 +682,6 @@
       } catch (_) {}
     }
 
-    // Daha zorlayıcı ve kademeli hamle/ızgara dengesi
     function getLevelConfig(lvl) {
       if (lvl <= 10) {
         return { tier: "1. KADEME", cols: 3, rows: 2, startMoves: 4, adBonusMoves: 1 };
@@ -701,7 +700,6 @@
       return SCENES[idx];
     }
 
-    // Atmosferik zemin, güneş ışığı ve zengin doku katmanı
     function drawAtmosphereAndTexture(ctx, fullW, fullH, lv, scene) {
       const horizonY = fullH * 0.72;
 
@@ -721,7 +719,6 @@
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, fullW, horizonY);
 
-      // Uzak siluet katmanları
       ctx.fillStyle = "rgba(12, 15, 22, 0.28)";
       ctx.beginPath();
       ctx.moveTo(0, horizonY);
@@ -734,14 +731,12 @@
       ctx.closePath();
       ctx.fill();
 
-      // Zemin gradyanı
       const gndGrad = ctx.createLinearGradient(0, horizonY, 0, fullH);
       gndGrad.addColorStop(0, scene.groundA);
       gndGrad.addColorStop(1, scene.groundB);
       ctx.fillStyle = gndGrad;
       ctx.fillRect(0, horizonY, fullW, fullH - horizonY);
 
-      // Doku damarları ve yüzey derinliği
       ctx.save();
       for (let i = 0; i < 24; i++) {
         const y = (fullH / 24) * i + ((i * 13) % 9);
@@ -755,7 +750,6 @@
       ctx.restore();
     }
 
-    // Daha büyük, daha dolgun ve detaylı merkez yapılar
     function drawDetailedMonument(ctx, fullW, fullH, lv, scene) {
       ctx.save();
       const cx = fullW * 0.5;
@@ -767,7 +761,6 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // Zemin gölgesi
       const shadowGrad = ctx.createRadialGradient(0, 6, 10, 0, 6, 92);
       shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.58)");
       shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
@@ -779,7 +772,6 @@
       const key = ((lv - 1) % 8) + 1;
 
       if (key === 1) {
-        // 1. KEOPS PİRAMİDİ
         const litGrad = ctx.createLinearGradient(-74, -76, 0, 4);
         litGrad.addColorStop(0, "#fae09c");
         litGrad.addColorStop(1, "#c88639");
@@ -817,7 +809,6 @@
           ctx.stroke();
         }
       } else if (key === 2) {
-        // 2. BABİL ASMA BAHÇELERİ
         const tiers = [
           { y: -14, h: 18, w: 78, c: "#8f6e52" },
           { y: -32, h: 18, w: 60, c: "#a88363" },
@@ -872,7 +863,6 @@
           ctx.fill();
         });
       } else if (key === 3) {
-        // 3. ZEUS HEYKELİ
         ctx.fillStyle = "#94a3b8";
         ctx.fillRect(-60, -6, 120, 10);
         ctx.fillStyle = "#cbd5e1";
@@ -908,7 +898,6 @@
         ctx.closePath();
         ctx.fill();
       } else if (key === 4) {
-        // 4. ARTEMİS TAPINAĞI
         ctx.fillStyle = "#cbd5e1";
         ctx.fillRect(-66, -4, 132, 8);
         ctx.fillStyle = "#f1f5f9";
@@ -937,7 +926,6 @@
         ctx.closePath();
         ctx.fill();
       } else if (key === 5) {
-        // 5. HALİKARNAS MOZOLESİ
         ctx.fillStyle = "#64748b";
         ctx.fillRect(-48, -20, 96, 24);
         ctx.fillStyle = "#94a3b8";
@@ -959,7 +947,6 @@
         ctx.fillStyle = "#f5b942";
         ctx.fillRect(-3.5, -88, 7, 4.5);
       } else if (key === 6) {
-        // 6. RODOS HEYKELİ
         ctx.fillStyle = "#334155";
         ctx.fillRect(-30, -16, 60, 20);
         ctx.fillStyle = "#475569";
@@ -999,7 +986,6 @@
           ctx.stroke();
         }
       } else if (key === 7) {
-        // 7. İSKENDERİYE FENERİ
         const seaGrad = ctx.createLinearGradient(0, 0, 0, 30);
         seaGrad.addColorStop(0, "#0e7490");
         seaGrad.addColorStop(1, "#083344");
@@ -1039,7 +1025,6 @@
         ctx.closePath();
         ctx.fill();
       } else {
-        // 8. TAÇ MAHAL
         const marbleGrad = ctx.createLinearGradient(-52, -80, 52, 0);
         marbleGrad.addColorStop(0, "#ffffff");
         marbleGrad.addColorStop(0.6, "#f1f5f9");
@@ -1223,7 +1208,6 @@
       setTimeout(bindLevelBox, 300);
     })();
 
-    // Parçaların hazır doğru yerde başlamasını engelleyen ve karıştırmayı zorlaştıran kurulum
     function setupLevel(lvl) {
       const cfg = getLevelConfig(lvl);
       const total = cfg.cols * cfg.rows;
