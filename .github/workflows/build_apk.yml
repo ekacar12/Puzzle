@@ -33,6 +33,33 @@ jobs:
             flutter create --platforms=android .
           fi
 
+      - name: Pin compatible Kotlin version in Android Gradle files
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const targetKotlin = "2.1.0";
+
+            function walk(dir) {
+              if (!fs.existsSync(dir)) return;
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  walk(full);
+                } else if (/\.(kts|gradle|properties)$/i.test(entry.name)) {
+                  let content = fs.readFileSync(full, "utf8");
+                  const updated = content.replace(/2\.3\.20/g, targetKotlin);
+                  if (updated !== content) {
+                    fs.writeFileSync(full, updated, "utf8");
+                    console.log("Updated Kotlin version in:", full);
+                  }
+                }
+              }
+            }
+
+            walk("android");
+          '
+
       - name: Install dependencies
         run: flutter pub get
 
