@@ -473,65 +473,19 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "doku_puzzle_bulmaca_save_v5";
+    const STORAGE_KEY = "doku_puzzle_bulmaca_save_v6";
 
-    // 50 bölümün tamamı için birbirinden farklı 50 özgün başlık ve sahne tanımı
-    const LEVELS_50 = [
-      // 1-8: Yedi Harika ve Taç Mahal
-      { title: "Keops Piramidi", kind: "landmark", id: 1, skyA: "#162032", skyB: "#e09f4e", gndA: "#c6823b", gndB: "#6e4218", sun: "#fef08a" },
-      { title: "Babil Asma Bahçeleri", kind: "landmark", id: 2, skyA: "#122130", skyB: "#477b72", gndA: "#365647", gndB: "#1b2b24", sun: "#f6bd60" },
-      { title: "Zeus Heykeli", kind: "landmark", id: 3, skyA: "#171f36", skyB: "#6b7c93", gndA: "#334155", gndB: "#17202e", sun: "#fef08a" },
-      { title: "Artemis Tapınağı", kind: "landmark", id: 4, skyA: "#261a38", skyB: "#a86b7d", gndA: "#4d333f", gndB: "#24171e", sun: "#fbcfe8" },
-      { title: "Halikarnas Mozolesi", kind: "landmark", id: 5, skyA: "#111f33", skyB: "#5c7d9e", gndA: "#2b3f54", gndB: "#141e29", sun: "#e2e8f0" },
-      { title: "Rodos Heykeli", kind: "landmark", id: 6, skyA: "#0c2740", skyB: "#2882a6", gndA: "#0a4f6e", gndB: "#052636", sun: "#ffd166" },
-      { title: "İskenderiye Feneri", kind: "landmark", id: 7, skyA: "#091126", skyB: "#1b6485", gndA: "#0c3b54", gndB: "#061b29", sun: "#ffe082" },
-      { title: "Taç Mahal", kind: "landmark", id: 8, skyA: "#163259", skyB: "#6da8a1", gndA: "#2c7370", gndB: "#133635", sun: "#ffffff" },
-
-      // 9-24: Ünlü Yapılar & Doğa Sahneleri (her biri farklı)
-      { title: "Galata Kulesi", kind: "scene", id: 9, skyA: "#1a2436", skyB: "#c97a4b", gndA: "#1e3a5f", gndB: "#0c1826", sun: "#ffd166" },
-      { title: "Kapadokya Peri Bacaları", kind: "scene", id: 10, skyA: "#273c5c", skyB: "#e8a87c", gndA: "#c38d68", gndB: "#7d4f32", sun: "#fff3b0" },
-      { title: "Ayasofya Kubbesi", kind: "scene", id: 11, skyA: "#16263b", skyB: "#8f5d43", gndA: "#5c3828", gndB: "#29170f", sun: "#fde68a" },
-      { title: "Kolezyum Kemerleri", kind: "scene", id: 12, skyA: "#1f2b3d", skyB: "#d49a6a", gndA: "#a67346", gndB: "#5e3d21", sun: "#fef08a" },
-      { title: "Machu Picchu Terasları", kind: "scene", id: 13, skyA: "#1b4332", skyB: "#74c69d", gndA: "#40916c", gndB: "#1b4332", sun: "#fffbeb" },
-      { title: "Petra Kaya Cephesi", kind: "scene", id: 14, skyA: "#2b192e", skyB: "#d96b6b", gndA: "#b84a4a", gndB: "#612020", sun: "#ffd6a5" },
-      { title: "Kuzey Fiyordu", kind: "scene", id: 15, skyA: "#0b1d36", skyB: "#3a7ca5", gndA: "#16425b", gndB: "#081c29", sun: "#a7f3d0" },
-      { title: "Büyük Çöl Kumulları", kind: "scene", id: 16, skyA: "#2d1e2f", skyB: "#f4a261", gndA: "#e76f51", gndB: "#8c3b2b", sun: "#fef08a" },
-      { title: "Volkanik Krater Gölü", kind: "scene", id: 17, skyA: "#101820", skyB: "#2b5876", gndA: "#1d3557", gndB: "#0b132b", sun: "#90e0ef" },
-      { title: "Kanyon Uçurumu", kind: "scene", id: 18, skyA: "#2b1d16", skyB: "#d97736", gndA: "#9a3412", gndB: "#431407", sun: "#fde047" },
-      { title: "Buzul Vadisi", kind: "scene", id: 19, skyA: "#0f2942", skyB: "#7dd3fc", gndA: "#bae6fd", gndB: "#0284c7", sun: "#ffffff" },
-      { title: "Salkım Söğüt Kıyısı", kind: "scene", id: 20, skyA: "#143628", skyB: "#84a98c", gndA: "#354f52", gndB: "#18282a", sun: "#fefae0" },
-      { title: "Güneş Batımı Limanı", kind: "scene", id: 21, skyA: "#241436", skyB: "#f77f00", gndA: "#003049", gndB: "#001724", sun: "#fcbf49" },
-      { title: "Karlı Zirve Sırtı", kind: "scene", id: 22, skyA: "#0f172a", skyB: "#64748b", gndA: "#f1f5f9", gndB: "#94a3b8", sun: "#e2e8f0" },
-      { title: "Mercan Resifi", kind: "scene", id: 23, skyA: "#042f4b", skyB: "#1597bb", gndA: "#ff6f59", gndB: "#8a1c4a", sun: "#ffd166" },
-      { title: "Kızıl Kayalık Geçit", kind: "scene", id: 24, skyA: "#29151a", skyB: "#c8553d", gndA: "#8f2d1e", gndB: "#42110a", sun: "#ffd166" },
-
-      // 25-50: Zengin Dokular ve Sanatsal Panolar (her biri farklı)
-      { title: "Carrara Beyaz Mermer", kind: "texture", id: 25, c1: "#f8fafc", c2: "#cbd5e1", c3: "#475569" },
-      { title: "İznik Turkuaz Çini", kind: "texture", id: 26, c1: "#0d9488", c2: "#115e59", c3: "#f59e0b" },
-      { title: "Ceviz Ahşap & Reçine", kind: "texture", id: 27, c1: "#6b3e26", c2: "#3b1f10", c3: "#d97706" },
-      { title: "Venedik Vitray Cam", kind: "texture", id: 28, c1: "#1d4ed8", c2: "#be123c", c3: "#facc15" },
-      { title: "Bazalt Kayrak Taşı", kind: "texture", id: 29, c1: "#3f3f46", c2: "#18181b", c3: "#a1a1aa" },
-      { title: "Efes Antik Mozaik", kind: "texture", id: 30, c1: "#b45309", c2: "#1e3a8a", c3: "#fef3c7" },
-      { title: "Meşe Damar Dokusu", kind: "texture", id: 31, c1: "#a16207", c2: "#713f12", c3: "#fde047" },
-      { title: "Safir Cam Işığı", kind: "texture", id: 32, c1: "#0284c7", c2: "#1e1b4b", c3: "#7dd3fc" },
-      { title: "Kapadokya Tüf Taşı", kind: "texture", id: 33, c1: "#d6a87c", c2: "#9c6f44", c3: "#fffbeb" },
-      { title: "Kütahya Kobalt Çini", kind: "texture", id: 34, c1: "#1e40af", c2: "#0f172a", c3: "#38bdf8" },
-      { title: "Abanoz & Altın Doku", kind: "texture", id: 35, c1: "#27272a", c2: "#09090b", c3: "#eab308" },
-      { title: "Kristal Prizma Yüzey", kind: "texture", id: 36, c1: "#06b6d4", c2: "#7c3aed", c3: "#f472b6" },
-      { title: "Traverten Katmanları", kind: "texture", id: 37, c1: "#e7e5e4", c2: "#a8a29e", c3: "#57534e" },
-      { title: "Sedir Ahşap Dokusu", kind: "texture", id: 38, c1: "#9a3412", c2: "#431407", c3: "#fb923c" },
-      { title: "Lapis Lazuli Mozaik", kind: "texture", id: 39, c1: "#1d4ed8", c2: "#172554", c3: "#fbbf24" },
-      { title: "Kızıl Kumtaşı Dokusu", kind: "texture", id: 40, c1: "#c2410c", c2: "#7c2d12", c3: "#fed7aa" },
-      { title: "Sedef Kakma Deseni", kind: "texture", id: 41, c1: "#fce7f3", c2: "#a7f3d0", c3: "#fde68a" },
-      { title: "Zeytin Ağacı Dokusu", kind: "texture", id: 42, c1: "#4d7c0f", c2: "#365314", c3: "#bef264" },
-      { title: "Kehribar Reçine", kind: "texture", id: 43, c1: "#f59e0b", c2: "#78350f", c3: "#fef08a" },
-      { title: "Granit Benek Dokusu", kind: "texture", id: 44, c1: "#64748b", c2: "#1e293b", c3: "#f8fafc" },
-      { title: "Selçuklu Yıldız Çini", kind: "texture", id: 45, c1: "#0f766e", c2: "#134e4a", c3: "#fbbf24" },
-      { title: "Buzul Kristal Dokusu", kind: "texture", id: 46, c1: "#38bdf8", c2: "#0369a1", c3: "#e0f2fe" },
-      { title: "Bakır Patina Yüzeyi", kind: "texture", id: 47, c1: "#0d9488", c2: "#9a3412", c3: "#5eead4" },
-      { title: "Mor Ametist Dokusu", kind: "texture", id: 48, c1: "#7e22ce", c2: "#3b0764", c3: "#e9d5ff" },
-      { title: "Zümrüt Cam Mozaik", kind: "texture", id: 49, c1: "#059669", c2: "#064e3b", c3: "#6ee7b7" },
-      { title: "Altın Varak Rölyef", kind: "texture", id: 50, c1: "#eab308", c2: "#713f12", c3: "#fef9c3" }
+    const TITLES_50 = [
+      "Keops Piramidi", "Babil Asma Bahçeleri", "Zeus Heykeli", "Artemis Tapınağı", "Halikarnas Mozolesi",
+      "Rodos Heykeli", "İskenderiye Feneri", "Taç Mahal", "Galata Kulesi", "Kapadokya Peri Bacaları",
+      "Ayasofya Kubbesi", "Kolezyum Kemerleri", "Machu Picchu Terasları", "Petra Kaya Cephesi", "Kuzey Fiyordu",
+      "Büyük Çöl Kumulları", "Volkanik Krater Gölü", "Kanyon Uçurumu", "Buzul Vadisi", "Salkım Söğüt Kıyısı",
+      "Güneş Batımı Limanı", "Karlı Zirve Sırtı", "Mercan Resifi", "Kızıl Kayalık Geçit", "Güneş Halkası",
+      "İkiz Hilal", "Üçgen Prizma", "Dönen Sarmal", "Yıldız Kafesi", "Kademeli Basamak",
+      "Çift Yay Kemer", "Altıgen Petek", "Işın Kulesi", "İç İçe Daireler", "Zikzak Kanyon",
+      "Elmas Kristal", "Çapraz Kılıç", "Dalga Tepeleri", "Kule & Ay", "Üçlü Sütun",
+      "Spiral Galaksi", "Kafes Pencere", "Alev Kadehi", "Yansıma Köprüsü", "Sekizgen Madalyon",
+      "Dikey Sütunlar", "Kavisli Yelken", "Kırık Prizma", "Taçlı Kubbe", "Sonsuzluk Halesi"
     ];
 
     const SoundFX = {
@@ -553,9 +507,7 @@
           audio.volume = 0.95;
           audio.playbackRate = rate;
           const p = audio.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(() => {});
-          }
+          if (p && typeof p.catch === "function") p.catch(() => {});
           return true;
         } catch (_) {
           return false;
@@ -571,9 +523,7 @@
             this.masterGain.gain.value = 0.92;
             this.masterGain.connect(this.ctx.destination);
           }
-          if (this.ctx.state === "suspended") {
-            this.ctx.resume();
-          }
+          if (this.ctx.state === "suspended") this.ctx.resume();
           return this.ctx;
         } catch (_) {
           return null;
@@ -644,11 +594,9 @@
         bodyOsc.type = "triangle";
         bodyOsc.frequency.setValueAtTime(160 * strength, now);
         bodyOsc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-
         bodyGain.gain.setValueAtTime(0.001, now);
         bodyGain.gain.linearRampToValueAtTime(Math.min(0.98, 0.85 * strength), now + 0.008);
         bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
-
         bodyOsc.connect(bodyGain);
         bodyGain.connect(this.masterGain || c.destination);
         bodyOsc.start(now);
@@ -659,11 +607,9 @@
         subOsc.type = "sine";
         subOsc.frequency.setValueAtTime(98, now);
         subOsc.frequency.exponentialRampToValueAtTime(34, now + 0.2);
-
         subGain.gain.setValueAtTime(0.001, now);
         subGain.gain.linearRampToValueAtTime(Math.min(0.95, 0.8 * strength), now + 0.006);
         subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
-
         subOsc.connect(subGain);
         subGain.connect(this.masterGain || c.destination);
         subOsc.start(now);
@@ -674,11 +620,9 @@
         clickOsc.type = "sine";
         clickOsc.frequency.setValueAtTime(390, now);
         clickOsc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
-
         clickGain.gain.setValueAtTime(0.001, now);
         clickGain.gain.linearRampToValueAtTime(0.38, now + 0.003);
         clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-
         clickOsc.connect(clickGain);
         clickGain.connect(this.masterGain || c.destination);
         clickOsc.start(now);
@@ -711,397 +655,439 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.level === "number") {
-          state.level = Math.max(1, Math.min(50, parsed.level));
-        }
-        if (parsed && typeof parsed.score === "number") {
-          state.score = Math.max(0, parsed.score);
-        }
-        if (parsed && typeof parsed.stars === "number") {
-          state.stars = Math.max(0, Math.min(9, parsed.stars));
-        }
-        if (parsed && typeof parsed.sound === "boolean") {
-          SoundFX.enabled = parsed.sound;
-        }
+        if (parsed && typeof parsed.level === "number") state.level = Math.max(1, Math.min(50, parsed.level));
+        if (parsed && typeof parsed.score === "number") state.score = Math.max(0, parsed.score);
+        if (parsed && typeof parsed.stars === "number") state.stars = Math.max(0, Math.min(9, parsed.stars));
+        if (parsed && typeof parsed.sound === "boolean") SoundFX.enabled = parsed.sound;
       } catch (_) {}
     }
 
     function getLevelConfig(lvl) {
-      if (lvl <= 10) {
-        return { tier: "1. KADEME", cols: 3, rows: 2, startMoves: 4, adBonusMoves: 1 };
-      }
-      if (lvl <= 20) {
-        return { tier: "2. KADEME", cols: 3, rows: 3, startMoves: 7, adBonusMoves: 1 };
-      }
-      if (lvl <= 30) {
-        return { tier: "3. KADEME", cols: 4, rows: 4, startMoves: 12, adBonusMoves: 2 };
-      }
+      if (lvl <= 10) return { tier: "1. KADEME", cols: 3, rows: 2, startMoves: 4, adBonusMoves: 1 };
+      if (lvl <= 20) return { tier: "2. KADEME", cols: 3, rows: 3, startMoves: 7, adBonusMoves: 1 };
+      if (lvl <= 30) return { tier: "3. KADEME", cols: 4, rows: 4, startMoves: 12, adBonusMoves: 2 };
       return { tier: "4. KADEME", cols: 5, rows: 5, startMoves: 20, adBonusMoves: 2 };
     }
 
-    function getLevelData(lvl) {
-      const idx = Math.max(0, Math.min(49, (Number(lvl) || 1) - 1));
-      return LEVELS_50[idx];
+    function getLevelTitle(lv) {
+      const idx = Math.max(0, Math.min(49, (Number(lv) || 1) - 1));
+      return TITLES_50[idx];
     }
 
-    function drawSkyGroundScene(ctx, fullW, fullH, lvData) {
-      const horizonY = fullH * 0.72;
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-      skyGrad.addColorStop(0, lvData.skyA);
-      skyGrad.addColorStop(1, lvData.skyB);
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, fullW, horizonY);
-
-      const sunX = fullW * (0.25 + ((lvData.id * 19) % 55) / 100);
-      const sunY = horizonY * 0.34;
-      const sunR = Math.min(fullW, fullH) * 0.16;
-      const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.1, sunX, sunY, sunR * 2.5);
-      glow.addColorStop(0, lvData.sun);
-      glow.addColorStop(0.35, "rgba(255, 245, 210, 0.32)");
-      glow.addColorStop(1, "rgba(255, 245, 210, 0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, fullW, horizonY);
-
-      const gndGrad = ctx.createLinearGradient(0, horizonY, 0, fullH);
-      gndGrad.addColorStop(0, lvData.gndA);
-      gndGrad.addColorStop(1, lvData.gndB);
-      ctx.fillStyle = gndGrad;
-      ctx.fillRect(0, horizonY, fullW, fullH - horizonY);
-    }
-
-    // 1-8: Yedi Harika ve Taç Mahal
-    function drawSevenWonder(ctx, id) {
-      const shadowGrad = ctx.createRadialGradient(0, 6, 10, 0, 6, 92);
-      shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.58)");
-      shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = shadowGrad;
-      ctx.beginPath();
-      ctx.ellipse(0, 6, 92, 15, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (id === 1) {
-        const lit = ctx.createLinearGradient(-74, -76, 0, 4);
-        lit.addColorStop(0, "#fae09c");
-        lit.addColorStop(1, "#c88639");
-        const shd = ctx.createLinearGradient(0, -76, 74, 4);
-        shd.addColorStop(0, "#965b1d");
-        shd.addColorStop(1, "#542f0b");
-        ctx.fillStyle = lit;
-        ctx.beginPath(); ctx.moveTo(0, -76); ctx.lineTo(-74, 4); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = shd;
-        ctx.beginPath(); ctx.moveTo(0, -76); ctx.lineTo(0, 4); ctx.lineTo(74, 4); ctx.closePath(); ctx.fill();
-        for (let s = 1; s <= 9; s++) {
-          const t = s / 10;
-          ctx.strokeStyle = "rgba(38, 18, 4, 0.32)";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(-t * 74, -76 + t * 80); ctx.lineTo(t * 74, -76 + t * 80); ctx.stroke();
-        }
-      } else if (id === 2) {
-        const tiers = [
-          { y: -14, h: 18, w: 78, c: "#8f6e52" },
-          { y: -32, h: 18, w: 60, c: "#a88363" },
-          { y: -50, h: 18, w: 42, c: "#c29c7a" }
-        ];
-        tiers.forEach((tr, idx) => {
-          const g = ctx.createLinearGradient(0, tr.y, 0, tr.y + tr.h);
-          g.addColorStop(0, tr.c); g.addColorStop(1, "#453020");
-          ctx.fillStyle = g;
-          ctx.fillRect(-tr.w, tr.y, tr.w * 2, tr.h);
-          const count = 8 + idx * 2;
-          for (let v = 0; v < count; v++) {
-            const vx = -tr.w + 9 + (v / Math.max(1, count - 1)) * (tr.w * 2 - 18);
-            const vLen = 8 + ((v * 5 + idx * 3) % 9);
-            ctx.fillStyle = "#2d8a4e";
-            ctx.beginPath(); ctx.roundRect(vx - 2.8, tr.y + tr.h - 2, 5.6, vLen, 2.8); ctx.fill();
-          }
-        });
-        for (const ax of [-52, -26, 0, 26, 52]) {
-          ctx.fillStyle = "#191009";
-          ctx.beginPath(); ctx.arc(ax, 4, 7.5, Math.PI, 0); ctx.fill();
-        }
-        for (const f of [
-          { x: -26, y: -53, r: 10.5 }, { x: -10, y: -58, r: 12.5 },
-          { x: 10, y: -57, r: 11.5 }, { x: 26, y: -53, r: 10 }
-        ]) {
-          ctx.fillStyle = "#40916c";
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (id === 3) {
-        ctx.fillStyle = "#94a3b8"; ctx.fillRect(-60, -6, 120, 10);
-        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(-50, -13, 100, 7);
-        for (const sx of [-48, -32, 32, 48]) {
-          ctx.fillStyle = "#e2e8f0"; ctx.fillRect(sx - 4, -62, 8, 49);
-        }
-        ctx.fillStyle = "#b45309"; ctx.fillRect(-21, -42, 42, 29);
-        ctx.fillStyle = "#f59e0b";
-        ctx.beginPath(); ctx.arc(0, -63, 9.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.roundRect(-13, -52, 26, 30, 4.5); ctx.fill();
-        ctx.fillStyle = "#e2e8f0";
-        ctx.beginPath(); ctx.moveTo(-62, -62); ctx.lineTo(0, -84); ctx.lineTo(62, -62); ctx.closePath(); ctx.fill();
-      } else if (id === 4) {
-        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(-66, -4, 132, 8);
-        ctx.fillStyle = "#f1f5f9"; ctx.fillRect(-58, -10, 116, 6);
-        for (let i = 0; i < 7; i++) {
-          const sx = -50 + (i / 6) * 100;
-          ctx.fillStyle = "#ffffff"; ctx.fillRect(sx - 4, -54, 8, 44);
-          ctx.fillRect(sx - 6.5, -57, 13, 3.5);
-        }
-        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(-62, -64, 124, 7);
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath(); ctx.moveTo(-66, -64); ctx.lineTo(0, -88); ctx.lineTo(66, -64); ctx.closePath(); ctx.fill();
-      } else if (id === 5) {
-        ctx.fillStyle = "#64748b"; ctx.fillRect(-48, -20, 96, 24);
-        ctx.fillStyle = "#94a3b8"; ctx.fillRect(-42, -27, 84, 7);
-        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(-35, -54, 70, 27);
-        for (const sx of [-28, -14, 0, 14, 28]) {
-          ctx.fillStyle = "#475569"; ctx.fillRect(sx - 1.8, -52, 3.6, 23);
-        }
-        for (let s = 0; s < 4; s++) {
-          ctx.fillStyle = s % 2 === 0 ? "#cbd5e1" : "#94a3b8";
-          ctx.fillRect(-(42 - s * 8), -61 - s * 5.5, (42 - s * 8) * 2, 5.5);
-        }
-        ctx.fillStyle = "#f5b942"; ctx.fillRect(-3.5, -88, 7, 4.5);
-      } else if (id === 6) {
-        ctx.fillStyle = "#334155"; ctx.fillRect(-30, -16, 60, 20);
-        ctx.fillStyle = "#475569"; ctx.fillRect(-25, -21, 50, 5);
-        const bronze = ctx.createLinearGradient(-18, -78, 20, -21);
-        bronze.addColorStop(0, "#f4a261"); bronze.addColorStop(0.55, "#c86d3b"); bronze.addColorStop(1, "#6b3216");
-        ctx.fillStyle = bronze;
-        ctx.beginPath();
-        ctx.moveTo(-16, -21); ctx.lineTo(-6, -48); ctx.lineTo(6, -48); ctx.lineTo(16, -21);
-        ctx.lineTo(8, -21); ctx.lineTo(0, -38); ctx.lineTo(-8, -21); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.roundRect(-10.5, -70, 21, 25, 4.5); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, -77, 7.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 1.8;
-        for (let r = 0; r < 7; r++) {
-          const ang = -Math.PI + (r / 6) * Math.PI;
-          ctx.beginPath(); ctx.moveTo(Math.cos(ang) * 8.5, -77 + Math.sin(ang) * 8.5);
-          ctx.lineTo(Math.cos(ang) * 14, -77 + Math.sin(ang) * 14); ctx.stroke();
-        }
-      } else if (id === 7) {
-        ctx.fillStyle = "#0e7490"; ctx.fillRect(-100, 0, 200, 32);
-        ctx.fillStyle = "#e2e8f0";
-        ctx.beginPath(); ctx.moveTo(-26, -28); ctx.lineTo(26, -28); ctx.lineTo(31, 2); ctx.lineTo(-31, 2); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#cbd5e1";
-        ctx.beginPath(); ctx.moveTo(-18, -58); ctx.lineTo(18, -58); ctx.lineTo(21, -28); ctx.lineTo(-21, -28); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#f5b942"; ctx.fillRect(-11, -72, 22, 14);
-        const beam = ctx.createLinearGradient(11, -65, 95, -65);
-        beam.addColorStop(0, "rgba(254, 240, 138, 0.62)"); beam.addColorStop(1, "rgba(254, 240, 138, 0)");
-        ctx.fillStyle = beam;
-        ctx.beginPath(); ctx.moveTo(11, -67); ctx.lineTo(95, -90); ctx.lineTo(95, -34); ctx.lineTo(11, -60); ctx.closePath(); ctx.fill();
-      } else {
-        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(-62, -4, 124, 7);
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(-44, -39, 88, 35);
-        ctx.fillStyle = "#334155";
-        ctx.beginPath(); ctx.moveTo(-11, -4); ctx.lineTo(-11, -23); ctx.arc(0, -23, 11, Math.PI, 0); ctx.lineTo(11, -4); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.moveTo(-24, -39); ctx.bezierCurveTo(-28, -62, -9, -74, 0, -83);
-        ctx.bezierCurveTo(9, -74, 28, -62, 24, -39); ctx.closePath(); ctx.fill();
-        for (const mx of [-55, -37, 37, 55]) {
-          ctx.fillStyle = "#f8fafc"; ctx.fillRect(mx - 2.6, -56, 5.2, 52);
-        }
-        ctx.fillStyle = "#38bdf8";
-        ctx.beginPath(); ctx.moveTo(-16, 3); ctx.lineTo(16, 3); ctx.lineTo(28, 28); ctx.lineTo(-28, 28); ctx.closePath(); ctx.fill();
-      }
-    }
-
-    // 9-24: Her biri farklı 16 sahne
-    function drawUniqueScene(ctx, id) {
-      if (id === 9) {
-        // Galata Kulesi: silindirik kule + konik külah
-        ctx.fillStyle = "#d6a87c"; ctx.fillRect(-20, -56, 40, 60);
-        ctx.fillStyle = "#334155";
-        ctx.beginPath(); ctx.moveTo(-24, -56); ctx.lineTo(0, -88); ctx.lineTo(24, -56); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#1e293b";
-        for (let r = -46; r <= -16; r += 15) {
-          for (const wx of [-10, 10]) ctx.fillRect(wx - 3, r, 6, 8);
-        }
-      } else if (id === 10) {
-        // Kapadokya Peri Bacaları: konik kayalar ve şapka başlıklar
-        for (const p of [{ x: -34, h: 48, r: 14 }, { x: 0, h: 66, r: 18 }, { x: 34, h: 52, r: 15 }]) {
-          ctx.fillStyle = "#e09f6d";
-          ctx.beginPath(); ctx.moveTo(p.x - p.r * 1.3, 4); ctx.lineTo(p.x - p.r * 0.55, -p.h);
-          ctx.lineTo(p.x + p.r * 0.55, -p.h); ctx.lineTo(p.x + p.r * 1.3, 4); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "#7c3f1d";
-          ctx.beginPath(); ctx.ellipse(p.x, -p.h - 2, p.r * 0.9, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (id === 11) {
-        // Ayasofya Kubbesi: geniş yarım kubbe ve payandalar
-        ctx.fillStyle = "#d97742"; ctx.fillRect(-48, -34, 96, 38);
-        ctx.fillStyle = "#e8a87c";
-        ctx.beginPath(); ctx.arc(0, -34, 34, Math.PI, 0); ctx.fill();
-        for (const px of [-54, 54]) { ctx.fillStyle = "#9a3412"; ctx.fillRect(px - 6, -42, 12, 46); }
-      } else if (id === 12) {
-        // Kolezyum Kemerleri: kavisli taş duvar ve kemer dizisi
-        ctx.fillStyle = "#d49a6a"; ctx.fillRect(-66, -48, 132, 52);
-        for (let row = 0; row < 2; row++) {
-          for (let k = -50; k <= 50; k += 20) {
-            ctx.fillStyle = "#3b2310";
-            ctx.beginPath(); ctx.arc(k, -14 - row * 22, 7, Math.PI, 0); ctx.lineTo(k + 7, -4 - row * 22); ctx.lineTo(k - 7, -4 - row * 22); ctx.fill();
-          }
-        }
-      } else if (id === 13) {
-        // Machu Picchu Terasları: basamaklı yeşil dağ terasları
-        for (let t = 0; t < 4; t++) {
-          const w = 76 - t * 14;
-          const y = -10 - t * 14;
-          ctx.fillStyle = t % 2 === 0 ? "#52b788" : "#40916c";
-          ctx.fillRect(-w, y, w * 2, 14);
-        }
-      } else if (id === 14) {
-        // Petra Kaya Cephesi: oyma sütunlu kayalık cephe
-        ctx.fillStyle = "#c8553d"; ctx.fillRect(-54, -64, 108, 68);
-        ctx.fillStyle = "#2b1015"; ctx.fillRect(-14, -34, 28, 38);
-        for (const sx of [-36, -22, 22, 36]) { ctx.fillStyle = "#f4a261"; ctx.fillRect(sx - 3, -52, 6, 56); }
-      } else if (id === 15) {
-        // Kuzey Fiyordu: dik sarp kayalıklar ve koyu su
-        ctx.fillStyle = "#0ea5e9"; ctx.fillRect(-90, 0, 180, 28);
-        ctx.fillStyle = "#1e293b";
-        ctx.beginPath(); ctx.moveTo(-80, 0); ctx.lineTo(-42, -74); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(52, -66); ctx.lineTo(84, 0); ctx.closePath(); ctx.fill();
-      } else if (id === 16) {
-        // Büyük Çöl Kumulları: dalgalı kum tepeleri
-        ctx.fillStyle = "#f4a261";
-        ctx.beginPath(); ctx.moveTo(-90, 10); ctx.quadraticCurveTo(-30, -48, 25, -10); ctx.lineTo(25, 25); ctx.lineTo(-90, 25); ctx.fill();
-        ctx.fillStyle = "#e76f51";
-        ctx.beginPath(); ctx.moveTo(-10, 10); ctx.quadraticCurveTo(45, -38, 95, -4); ctx.lineTo(95, 25); ctx.lineTo(-10, 25); ctx.fill();
-      } else if (id === 17) {
-        // Volkanik Krater Gölü: volkan konisi ve ortasında turkuaz göl
-        ctx.fillStyle = "#1e293b";
-        ctx.beginPath(); ctx.moveTo(-76, 6); ctx.lineTo(-28, -56); ctx.lineTo(28, -56); ctx.lineTo(76, 6); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#22d3ee";
-        ctx.beginPath(); ctx.ellipse(0, -52, 24, 8, 0, 0, Math.PI * 2); ctx.fill();
-      } else if (id === 18) {
-        // Kanyon Uçurumu: katmanlı kanyon duvarları
-        for (let l = 0; l < 4; l++) {
-          ctx.fillStyle = ["#ea580c", "#c2410c", "#9a3412", "#7c2d12"][l];
-          ctx.fillRect(-75 + l * 10, -58 + l * 14, 150 - l * 20, 16);
-        }
-      } else if (id === 19) {
-        // Buzul Vadisi: kristal buz blokları
-        ctx.fillStyle = "#e0f2fe";
-        ctx.beginPath(); ctx.moveTo(-64, 4); ctx.lineTo(-28, -62); ctx.lineTo(8, -28); ctx.lineTo(42, -70); ctx.lineTo(68, 4); ctx.closePath(); ctx.fill();
-      } else if (id === 20) {
-        // Salkım Söğüt Kıyısı: gövde ve sarkan yeşil dallar
-        ctx.fillStyle = "#5c3a21"; ctx.fillRect(-8, -42, 16, 46);
-        ctx.fillStyle = "#4d7c0f";
-        ctx.beginPath(); ctx.arc(0, -48, 28, 0, Math.PI * 2); ctx.fill();
-        for (let d = -24; d <= 24; d += 12) {
-          ctx.strokeStyle = "#65a30d"; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(d, -42); ctx.lineTo(d + (d > 0 ? 5 : -5), -10); ctx.stroke();
-        }
-      } else if (id === 21) {
-        // Güneş Batımı Limanı: tekne silueti ve günbatımı
-        ctx.fillStyle = "#0284c7"; ctx.fillRect(-90, 0, 180, 28);
-        ctx.fillStyle = "#1e293b";
-        ctx.beginPath(); ctx.moveTo(-36, -6); ctx.lineTo(36, -6); ctx.lineTo(24, 8); ctx.lineTo(-24, 8); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, -58); ctx.lineTo(28, -14); ctx.closePath(); ctx.fill();
-      } else if (id === 22) {
-        // Karlı Zirve Sırtı: sivri dağ zirveleri ve kar örtüsü
-        ctx.fillStyle = "#475569";
-        ctx.beginPath(); ctx.moveTo(-78, 6); ctx.lineTo(-18, -76); ctx.lineTo(42, 6); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.moveTo(-18, -76); ctx.lineTo(-36, -50); ctx.lineTo(-18, -56); ctx.lineTo(0, -50); ctx.closePath(); ctx.fill();
-      } else if (id === 23) {
-        // Mercan Resifi: renkli mercan dalları
-        const cols = ["#fb7185", "#fbbf24", "#34d399", "#38bdf8"];
-        cols.forEach((col, i) => {
-          const x = -45 + i * 30;
-          ctx.fillStyle = col;
-          ctx.beginPath(); ctx.roundRect(x - 7, -42 - (i % 2) * 14, 14, 46 + (i % 2) * 14, 7); ctx.fill();
-        });
-      } else {
-        // Kızıl Kayalık Geçit: kemerli doğal kaya köprüsü
-        ctx.fillStyle = "#9a3412";
-        ctx.beginPath(); ctx.moveTo(-68, 6); ctx.lineTo(-56, -58); ctx.lineTo(56, -58); ctx.lineTo(68, 6);
-        ctx.lineTo(36, 6); ctx.arc(0, 6, 36, 0, Math.PI, true); ctx.lineTo(-36, 6); ctx.closePath(); ctx.fill();
-      }
-    }
-
-    // 25-50: Her biri farklı 26 doku & pano deseni
-    function drawUniqueTexture(ctx, fullW, fullH, lvData) {
-      const g = ctx.createLinearGradient(0, 0, fullW, fullH);
-      g.addColorStop(0, lvData.c1);
-      g.addColorStop(1, lvData.c2);
-      ctx.fillStyle = g;
+    // 1'den 50'ye kadar her bölüm için tamamen bağımsız ve farklı şekil çizimi
+    function drawUniqueLevel(ctx, fullW, fullH, lv) {
+      const bg = ctx.createLinearGradient(0, 0, fullW, fullH);
+      const hue1 = (lv * 29) % 360;
+      const hue2 = (hue1 + 52) % 360;
+      bg.addColorStop(0, `hsl(${hue1}, 42%, 14%)`);
+      bg.addColorStop(1, `hsl(${hue2}, 48%, 24%)`);
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, fullW, fullH);
 
-      const id = lvData.id;
-      const mode = id % 4;
-      ctx.save();
-      ctx.strokeStyle = lvData.c3;
-      ctx.fillStyle = lvData.c3;
-
-      if (mode === 1) {
-        // Dalgalı damar/mermer/ahşap dokusu
-        for (let i = 0; i < 16; i++) {
-          const y = (fullH / 16) * i;
-          ctx.globalAlpha = 0.25 + ((i + id) % 3) * 0.1;
-          ctx.lineWidth = 2 + (id % 3);
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.bezierCurveTo(fullW * 0.33, y + Math.sin(id + i) * 18, fullW * 0.66, y - Math.cos(id + i) * 18, fullW, y);
-          ctx.stroke();
-        }
-      } else if (mode === 2) {
-        // Geometrik çini / mozaik kafes dokusu
-        const step = Math.max(24, Math.min(fullW, fullH) / 6);
-        ctx.globalAlpha = 0.32;
-        ctx.lineWidth = 2;
-        for (let x = 0; x <= fullW; x += step) {
-          for (let y = 0; y <= fullH; y += step) {
-            ctx.strokeRect(x + 4, y + 4, step - 8, step - 8);
-            ctx.beginPath();
-            ctx.arc(x + step * 0.5, y + step * 0.5, step * 0.22, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        }
-      } else if (mode === 3) {
-        // Çapraz kristal / vitray / kakma çizgileri
-        const gap = Math.max(20, Math.min(fullW, fullH) / 7);
-        ctx.globalAlpha = 0.28;
-        ctx.lineWidth = 2.2;
-        for (let k = -fullH; k < fullW + fullH; k += gap) {
-          ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + fullH * 0.7, fullH); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(k + fullH * 0.7, 0); ctx.lineTo(k, fullH); ctx.stroke();
-        }
-      } else {
-        // Noktalı / benekli / varak katmanı
-        const totalDots = 45 + (id % 25);
-        for (let d = 0; d < totalDots; d++) {
-          const px = ((d * 73 + id * 37) % 100) / 100 * fullW;
-          const py = ((d * 41 + id * 59) % 100) / 100 * fullH;
-          const pr = 2 + ((d + id) % 5);
-          ctx.globalAlpha = 0.22 + (d % 4) * 0.08;
-          ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      ctx.restore();
-    }
-
-    function drawFullLevelArt(ctx, fullW, fullH, lv) {
-      const lvData = getLevelData(lv);
-      if (lvData.kind === "texture") {
-        drawUniqueTexture(ctx, fullW, fullH, lvData);
-        return;
-      }
-
-      drawSkyGroundScene(ctx, fullW, fullH, lvData);
       ctx.save();
       const cx = fullW * 0.5;
-      const baseY = fullH * 0.77;
-      const sc = Math.min(fullW, fullH) / 118;
-      ctx.translate(cx, baseY);
-      ctx.scale(sc, sc);
+      const cy = fullH * 0.52;
+      const s = Math.min(fullW, fullH) / 100;
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      if (lvData.kind === "landmark") {
-        drawSevenWonder(ctx, lvData.id);
-      } else {
-        drawUniqueScene(ctx, lvData.id);
+      switch (lv) {
+        case 1: {
+          // 1. Keops Piramidi
+          const g = ctx.createLinearGradient(-42, -34, 42, 34);
+          g.addColorStop(0, "#fde047"); g.addColorStop(1, "#b45309");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-42, 30); ctx.lineTo(42, 30); ctx.closePath(); ctx.fill();
+          break;
+        }
+        case 2: {
+          // 2. Babil Asma Bahçeleri
+          for (let i = 0; i < 3; i++) {
+            ctx.fillStyle = ["#a16207", "#ca8a04", "#eab308"][i];
+            ctx.fillRect(-38 + i * 8, 12 - i * 16, 76 - i * 16, 15);
+            ctx.fillStyle = "#22c55e";
+            ctx.beginPath(); ctx.arc(-24 + i * 16, 6 - i * 16, 9, 0, Math.PI * 2); ctx.fill();
+          }
+          break;
+        }
+        case 3: {
+          // 3. Zeus Heykeli
+          ctx.fillStyle = "#e2e8f0"; ctx.fillRect(-26, -24, 52, 50);
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath(); ctx.arc(0, -10, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(-12, 0, 24, 24);
+          break;
+        }
+        case 4: {
+          // 4. Artemis Tapınağı
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-36, -14); ctx.lineTo(36, -14); ctx.closePath(); ctx.fill();
+          for (let x = -28; x <= 28; x += 14) ctx.fillRect(x - 3, -14, 6, 40);
+          break;
+        }
+        case 5: {
+          // 5. Halikarnas Mozolesi
+          ctx.fillStyle = "#94a3b8"; ctx.fillRect(-28, 6, 56, 20);
+          ctx.fillStyle = "#e2e8f0"; ctx.fillRect(-20, -16, 40, 22);
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-24, -16); ctx.lineTo(24, -16); ctx.closePath(); ctx.fill();
+          break;
+        }
+        case 6: {
+          // 6. Rodos Heykeli
+          ctx.fillStyle = "#ea580c";
+          ctx.beginPath(); ctx.arc(0, -20, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(-8, -11, 16, 22);
+          ctx.beginPath(); ctx.moveTo(-8, 11); ctx.lineTo(-20, 30); ctx.moveTo(8, 11); ctx.lineTo(20, 30);
+          ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 6; ctx.stroke();
+          break;
+        }
+        case 7: {
+          // 7. İskenderiye Feneri
+          ctx.fillStyle = "#f1f5f9";
+          ctx.beginPath(); ctx.moveTo(-14, -22); ctx.lineTo(14, -22); ctx.lineTo(22, 28); ctx.lineTo(-22, 28); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#facc15"; ctx.fillRect(-9, -32, 18, 10);
+          break;
+        }
+        case 8: {
+          // 8. Taç Mahal
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(-28, -4, 56, 30);
+          ctx.beginPath(); ctx.arc(0, -4, 20, Math.PI, 0); ctx.fill();
+          ctx.fillRect(-36, -18, 5, 44); ctx.fillRect(31, -18, 5, 44);
+          break;
+        }
+        case 9: {
+          // 9. Galata Kulesi
+          ctx.fillStyle = "#d97706"; ctx.fillRect(-13, -18, 26, 44);
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(-17, -18); ctx.lineTo(17, -18); ctx.closePath(); ctx.fill();
+          break;
+        }
+        case 10: {
+          // 10. Kapadokya Peri Bacaları
+          for (const bx of [-22, 0, 22]) {
+            ctx.fillStyle = "#f59e0b"; ctx.fillRect(bx - 7, -6, 14, 32);
+            ctx.fillStyle = "#78350f"; ctx.beginPath(); ctx.arc(bx, -10, 9, 0, Math.PI * 2); ctx.fill();
+          }
+          break;
+        }
+        case 11: {
+          // 11. Ayasofya Kubbesi
+          ctx.fillStyle = "#e07a5f"; ctx.fillRect(-34, 0, 68, 26);
+          ctx.fillStyle = "#f2cc8f"; ctx.beginPath(); ctx.arc(0, 0, 24, Math.PI, 0); ctx.fill();
+          break;
+        }
+        case 12: {
+          // 12. Kolezyum Kemerleri
+          ctx.strokeStyle = "#eab308"; ctx.lineWidth = 4;
+          ctx.strokeRect(-34, -18, 68, 42);
+          for (let x = -22; x <= 22; x += 14.6) {
+            ctx.beginPath(); ctx.arc(x, 2, 5, Math.PI, 0); ctx.lineTo(x + 5, 24); ctx.stroke();
+          }
+          break;
+        }
+        case 13: {
+          // 13. Machu Picchu Terasları
+          for (let i = 0; i < 4; i++) {
+            ctx.fillStyle = "#34d399";
+            ctx.fillRect(-36 + i * 7, 18 - i * 11, 72 - i * 14, 9);
+          }
+          break;
+        }
+        case 14: {
+          // 14. Petra Kaya Cephesi
+          ctx.fillStyle = "#f87171"; ctx.fillRect(-30, -24, 60, 50);
+          ctx.fillStyle = "#450a0a"; ctx.fillRect(-9, 2, 18, 24);
+          break;
+        }
+        case 15: {
+          // 15. Kuzey Fiyordu
+          ctx.fillStyle = "#38bdf8"; ctx.fillRect(-45, 8, 90, 20);
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath(); ctx.moveTo(-36, 8); ctx.lineTo(-14, -30); ctx.lineTo(8, 8); ctx.closePath(); ctx.fill();
+          break;
+        }
+        case 16: {
+          // 16. Büyük Çöl Kumulları
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath(); ctx.moveTo(-45, 26); ctx.quadraticCurveTo(0, -24, 45, 26); ctx.closePath(); ctx.fill();
+          break;
+        }
+        case 17: {
+          // 17. Volkanik Krater Gölü
+          ctx.fillStyle = "#334155";
+          ctx.beginPath(); ctx.moveTo(-38, 26); ctx.lineTo(-16, -18); ctx.lineTo(16, -18); ctx.lineTo(38, 26); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#22d3ee"; ctx.beginPath(); ctx.ellipse(0, -18, 15, 5, 0, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+        case 18: {
+          // 18. Kanyon Uçurumu
+          ctx.fillStyle = "#c2410c"; ctx.fillRect(-42, -22, 26, 48);
+          ctx.fillStyle = "#ea580c"; ctx.fillRect(16, -14, 26, 40);
+          break;
+        }
+        case 19: {
+          // 19. Buzul Vadisi
+          ctx.fillStyle = "#bae6fd";
+          ctx.beginPath(); ctx.moveTo(-34, 22); ctx.lineTo(-12, -26); ctx.lineTo(10, -4); ctx.lineTo(32, -22); ctx.lineTo(36, 22); ctx.closePath(); ctx.fill();
+          break;
+        }
+        case 20: {
+          // 20. Salkım Söğüt Kıyısı
+          ctx.strokeStyle = "#a3e635"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, -12, 20, Math.PI, 0); ctx.stroke();
+          for (let x = -18; x <= 18; x += 6) {
+            ctx.beginPath(); ctx.moveTo(x, -12); ctx.lineTo(x, 22); ctx.stroke();
+          }
+          break;
+        }
+        case 21: {
+          // 21. Güneş Batımı Limanı
+          ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(0, 4, 20, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = "#0284c7"; ctx.fillRect(-45, 4, 90, 24);
+          break;
+        }
+        case 22: {
+          // 22. Karlı Zirve Sırtı
+          ctx.fillStyle = "#64748b";
+          ctx.beginPath(); ctx.moveTo(-36, 24); ctx.lineTo(0, -32); ctx.lineTo(36, 24); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(-13, -12); ctx.lineTo(13, -12); ctx.closePath(); ctx.fill();
+          break;
+        }
+        case 23: {
+          // 23. Mercan Resifi
+          ctx.fillStyle = "#fb7185"; ctx.beginPath(); ctx.arc(-16, 6, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(14, 2, 16, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+        case 24: {
+          // 24. Kızıl Kayalık Geçit
+          ctx.strokeStyle = "#f97316"; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.arc(0, 24, 28, Math.PI, 0); ctx.stroke();
+          break;
+        }
+        case 25: {
+          // 25. Güneş Halkası
+          ctx.strokeStyle = "#fde047"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+            ctx.beginPath(); ctx.moveTo(Math.cos(a) * 26, Math.sin(a) * 26); ctx.lineTo(Math.cos(a) * 34, Math.sin(a) * 34); ctx.stroke();
+          }
+          break;
+        }
+        case 26: {
+          // 26. İkiz Hilal
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath(); ctx.arc(-12, 0, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath(); ctx.arc(-5, -3, 17, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath(); ctx.arc(14, 4, 15, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+        case 27: {
+          // 27. Üçgen Prizma
+          ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(-32, 24); ctx.lineTo(32, 24); ctx.closePath(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(-16, 12); ctx.lineTo(16, 12); ctx.closePath(); ctx.stroke();
+          break;
+        }
+        case 28: {
+          // 28. Dönen Sarmal
+          ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let t = 0; t < 26; t++) {
+            const ang = t * 0.45;
+            const rad = t * 1.25;
+            const x = Math.cos(ang) * rad;
+            const y = Math.sin(ang) * rad;
+            if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          break;
+        }
+        case 29: {
+          // 29. Yıldız Kafesi
+          ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 3;
+          ctx.strokeRect(-24, -24, 48, 48);
+          ctx.save(); ctx.rotate(Math.PI / 4); ctx.strokeRect(-24, -24, 48, 48); ctx.restore();
+          break;
+        }
+        case 30: {
+          // 30. Kademeli Basamak
+          for (let i = 0; i < 5; i++) {
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(-32 + i * 8, 20 - i * 9, 24, 8);
+          }
+          break;
+        }
+        case 31: {
+          // 31. Çift Yay Kemer
+          ctx.strokeStyle = "#2dd4bf"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, 12, 26, Math.PI, 0); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 12, 14, Math.PI, 0); ctx.stroke();
+          break;
+        }
+        case 32: {
+          // 32. Altıgen Petek
+          ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3.5;
+          for (const [hx, hy] of [[0, 0], [-22, -12], [22, 12]]) {
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const ang = (Math.PI / 3) * k;
+              const px = hx + Math.cos(ang) * 14;
+              const py = hy + Math.sin(ang) * 14;
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.stroke();
+          }
+          break;
+        }
+        case 33: {
+          // 33. Işın Kulesi
+          ctx.fillStyle = "#60a5fa"; ctx.fillRect(-8, -24, 16, 48);
+          ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.5;
+          for (let a = -2.4; a <= -0.7; a += 0.34) {
+            ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(Math.cos(a) * 38, -24 + Math.sin(a) * 38); ctx.stroke();
+          }
+          break;
+        }
+        case 34: {
+          // 34. İç İçe Daireler
+          const rList = [30, 21, 12, 5];
+          const cList = ["#fb7185", "#fbbf24", "#34d399", "#38bdf8"];
+          rList.forEach((rad, idx) => {
+            ctx.strokeStyle = cList[idx]; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
+          });
+          break;
+        }
+        case 35: {
+          // 35. Zikzak Kanyon
+          ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(-36, -18); ctx.lineTo(-12, 14); ctx.lineTo(12, -14); ctx.lineTo(36, 18); ctx.stroke();
+          break;
+        }
+        case 36: {
+          // 36. Elmas Kristal
+          ctx.fillStyle = "#22d3ee";
+          ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(28, 0); ctx.lineTo(0, 30); ctx.lineTo(-28, 0); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+          break;
+        }
+        case 37: {
+          // 37. Çapraz Kılıç
+          ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(-28, -24); ctx.lineTo(28, 24); ctx.moveTo(28, -24); ctx.lineTo(-28, 24); ctx.stroke();
+          break;
+        }
+        case 38: {
+          // 38. Dalga Tepeleri
+          ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 4;
+          for (let y = -18; y <= 18; y += 18) {
+            ctx.beginPath(); ctx.moveTo(-38, y); ctx.quadraticCurveTo(-19, y - 14, 0, y); ctx.quadraticCurveTo(19, y + 14, 38, y); ctx.stroke();
+          }
+          break;
+        }
+        case 39: {
+          // 39. Kule & Ay
+          ctx.fillStyle = "#f1f5f9"; ctx.fillRect(-10, -10, 20, 34);
+          ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(18, -20, 10, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+        case 40: {
+          // 40. Üçlü Sütun
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(-28, -20, 12, 44); ctx.fillRect(-6, -28, 12, 52); ctx.fillRect(16, -16, 12, 40);
+          break;
+        }
+        case 41: {
+          // 41. Spiral Galaksi
+          for (let i = 0; i < 6; i++) {
+            const ang = (Math.PI / 3) * i;
+            ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(Math.cos(ang) * 14, Math.sin(ang) * 14, 8, 0, Math.PI * 2); ctx.stroke();
+          }
+          break;
+        }
+        case 42: {
+          // 42. Kafes Pencere
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, -4, 22, Math.PI, 0); ctx.lineTo(22, 24); ctx.lineTo(-22, 24); ctx.closePath(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(0, 24); ctx.moveTo(-22, 4); ctx.lineTo(22, 4); ctx.stroke();
+          break;
+        }
+        case 43: {
+          // 43. Alev Kadehi
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath(); ctx.moveTo(0, -30); ctx.quadraticCurveTo(24, -6, 0, 12); ctx.quadraticCurveTo(-24, -6, 0, -30); ctx.fill();
+          ctx.fillStyle = "#eab308"; ctx.fillRect(-16, 12, 32, 12);
+          break;
+        }
+        case 44: {
+          // 44. Yansıma Köprüsü
+          ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, 4, 28, Math.PI, 0); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 4, 28, 0, Math.PI); ctx.stroke();
+          break;
+        }
+        case 45: {
+          // 45. Sekizgen Madalyon
+          ctx.strokeStyle = "#2dd4bf"; ctx.lineWidth = 4;
+          ctx.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const ang = (Math.PI / 4) * k;
+            const px = Math.cos(ang) * 28; const py = Math.sin(ang) * 28;
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.stroke();
+          break;
+        }
+        case 46: {
+          // 46. Dikey Sütunlar
+          for (let x = -28; x <= 28; x += 14) {
+            ctx.fillStyle = x < 0 ? "#38bdf8" : "#818cf8";
+            ctx.fillRect(x - 4, -24 + Math.abs(x) * 0.3, 8, 48 - Math.abs(x) * 0.3);
+          }
+          break;
+        }
+        case 47: {
+          // 47. Kavisli Yelken
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath(); ctx.moveTo(-10, -28); ctx.quadraticCurveTo(28, -4, -10, 20); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(-10, -32); ctx.lineTo(-10, 26); ctx.stroke();
+          break;
+        }
+        case 48: {
+          // 48. Kırık Prizma
+          ctx.fillStyle = "#c084fc";
+          ctx.beginPath(); ctx.moveTo(-26, -18); ctx.lineTo(10, -28); ctx.lineTo(26, 18); ctx.lineTo(-10, 26); ctx.closePath(); ctx.fill();
+          break;
+        }
+        case 49: {
+          // 49. Taçlı Kubbe
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath(); ctx.arc(0, 4, 24, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = "#fde047";
+          for (const tx of [-12, 0, 12]) {
+            ctx.beginPath(); ctx.moveTo(tx, -28); ctx.lineTo(tx - 5, -18); ctx.lineTo(tx + 5, -18); ctx.closePath(); ctx.fill();
+          }
+          break;
+        }
+        case 50:
+        default: {
+          // 50. Sonsuzluk Halesi
+          ctx.strokeStyle = "#fde047"; ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.arc(-14, 0, 15, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(14, 0, 15, 0, Math.PI * 2); ctx.stroke();
+          break;
+        }
       }
+
       ctx.restore();
     }
 
@@ -1122,7 +1108,7 @@
       try {
         ctx.clearRect(0, 0, w, h);
         ctx.translate(-col * w, -row * h);
-        drawFullLevelArt(ctx, fullW, fullH, lv);
+        drawUniqueLevel(ctx, fullW, fullH, lv);
 
         ctx.strokeStyle = "rgba(255, 248, 235, 0.25)";
         ctx.lineWidth = 1.5;
@@ -1132,7 +1118,6 @@
       }
     }
 
-    // İnceleme modalı (tıklayınca oyun başlatmaz)
     (function setupLevelPreviewModal() {
       const modalId = "levelPreviewModal";
       let modal = document.getElementById(modalId);
@@ -1170,7 +1155,6 @@
         grid.innerHTML = "";
 
         for (let lv = 1; lv <= 50; lv++) {
-          const data = getLevelData(lv);
           const card = document.createElement("div");
           card.style.cssText = [
             "display:flex", "flex-direction:column", "align-items:stretch",
@@ -1186,7 +1170,7 @@
           drawPiece(cvs, lv, 0, 1, 1);
 
           const label = document.createElement("div");
-          label.textContent = `${lv}. ${data.title}`;
+          label.textContent = `${lv}. ${getLevelTitle(lv)}`;
           label.style.cssText = [
             "font-size:11.5px", "font-weight:700", "line-height:1.25",
             "color:#fff8eb", "white-space:normal", "word-break:break-word"
@@ -1330,7 +1314,6 @@
 
     function render() {
       const cfg = getLevelConfig(state.level);
-      const lvData = getLevelData(state.level);
       const total = cfg.cols * cfg.rows;
       const correctCount = state.tiles.filter((val, idx) => val === idx).length;
 
@@ -1340,7 +1323,7 @@
       document.getElementById("chestText").textContent = `${state.stars}/9 ★`;
       document.getElementById("tierBadge").textContent = `${cfg.tier} • ${cfg.cols}×${cfg.rows}`;
       document.getElementById("correctText").textContent = `${correctCount}/${total} Doğru`;
-      document.getElementById("sceneTitle").textContent = `${state.level}. ${lvData.title}`;
+      document.getElementById("sceneTitle").textContent = `${state.level}. ${getLevelTitle(state.level)}`;
       document.getElementById("gridInfo").textContent = `${cfg.cols}×${cfg.rows} • ${total} Parça`;
       document.getElementById("rewardBtnLabel").textContent = `🎬 Reklam İzle (+${cfg.adBonusMoves} Hamle)`;
       document.getElementById("rewardChip").textContent = `+${cfg.adBonusMoves} Hamle 🎁`;
@@ -1446,15 +1429,13 @@
 
     document.getElementById("goalBtn").addEventListener("click", () => {
       SoundFX.tap();
-      const lvData = getLevelData(state.level);
-      openModal("Hedef Sahne", `${state.level}. ${lvData.title}`, true);
+      openModal("Hedef Sahne", `${state.level}. ${getLevelTitle(state.level)}`, true);
     });
     document.getElementById("thumbBox").addEventListener("click", () => document.getElementById("goalBtn").click());
 
     document.getElementById("dailyBtn").addEventListener("click", () => {
       SoundFX.tap();
-      const lvData = getLevelData(state.level);
-      openModal("Günlük Sahne", `Aktif sahne: ${lvData.title}.`, false);
+      openModal("Günlük Sahne", `Aktif sahne: ${getLevelTitle(state.level)}.`, false);
     });
 
     document.getElementById("hintBtn").addEventListener("click", () => {
