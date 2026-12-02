@@ -1,4 +1,4 @@
-name: Build Puzzle APK
+name: Build Doku Puzzle: Bulmaca
 
 on:
   push:
@@ -105,7 +105,7 @@ jobs:
             --build-name=1.0.0
           ls -lh build/app/outputs/bundle/release/app-release.aab
           mkdir -p dist
-          cp build/app/outputs/bundle/release/app-release.aab dist/ahsap-ve-epoksi-puzzle.aab
+          cp build/app/outputs/bundle/release/app-release.aab dist/doku-puzzle-bulmaca.aab
 
       - name: Build release APK
         run: flutter build apk --release
@@ -113,29 +113,31 @@ jobs:
       - name: Prepare APK copy
         run: |
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk dist/ahsap-ve-epoksi-puzzle.apk
+          cp build/app/outputs/flutter-apk/app-release.apk dist/doku-puzzle-bulmaca.apk
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: puzzle-aab
-          path: dist/ahsap-ve-epoksi-puzzle.aab
+          name: doku-puzzle-bulmaca-aab
+          path: dist/doku-puzzle-bulmaca.aab
           if-no-files-found: error
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: puzzle-apk
-          path: dist/ahsap-ve-epoksi-puzzle.apk
+          name: doku-puzzle-bulmaca-apk
+          path: dist/doku-puzzle-bulmaca.apk
           if-no-files-found: error
 
       - name: Publish to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: "Ahşap ve Epoksi Puzzle - Güncel APK"
-          body: "Otomatik derlenen en güncel Android APK sürümü."
-          files: dist/ahsap-ve-epoksi-puzzle.apk
+          name: "Doku Puzzle: Bulmaca - Güncel Sürüm"
+          body: "Otomatik derlenen en güncel Doku Puzzle: Bulmaca Android sürümleri (AAB ve APK)."
+          files: |
+            dist/doku-puzzle-bulmaca.aab
+            dist/doku-puzzle-bulmaca.apk
           make_latest: true
           draft: false
           prerelease: false
