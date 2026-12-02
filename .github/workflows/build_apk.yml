@@ -1,4 +1,4 @@
-name: name: "Build Doku Puzzle: Bulmaca"
+name: "Build Doku Puzzle: Bulmaca"
 
 on:
   push:
