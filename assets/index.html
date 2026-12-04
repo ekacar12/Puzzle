@@ -88,6 +88,12 @@
       color: #ffd670;
     }
 
+    .pill-btn.active-pro {
+      background: rgba(53, 178, 170, 0.2);
+      border-color: rgba(53, 178, 170, 0.55);
+      color: #7ee7b7;
+    }
+
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -635,8 +641,90 @@
       score: 0,
       moves: 5,
       stars: 0,
+      adsRemoved: false,
+      completedSinceAd: 0,
+      pendingNextLevel: null,
       selectedIndex: null,
       tiles: []
+    };
+
+    const AdSystem = {
+      hasNativeBridge() {
+        return typeof window.AdBridge !== "undefined" && typeof window.AdBridge.postMessage === "function";
+      },
+      send(action, payload = {}) {
+        if (!this.hasNativeBridge()) return false;
+        try {
+          window.AdBridge.postMessage(JSON.stringify({ action, ...payload }));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
+      requestRewardedMove() {
+        const cfg = getLevelConfig(state.level);
+        if (this.send("show_rewarded", { bonusMoves: cfg.adBonusMoves, level: state.level })) {
+          return;
+        }
+        grantRewardedMoves();
+      },
+      requestInterstitialBeforeNext(nextLvl) {
+        if (state.adsRemoved) {
+          setupLevel(nextLvl);
+          return;
+        }
+        state.completedSinceAd += 1;
+        // İlk 3 bölümden sonra her 3 bölüm tamamlamada 1 geçiş reklamı
+        const shouldShow = state.level >= 4 && state.completedSinceAd >= 3;
+        if (!shouldShow) {
+          setupLevel(nextLvl);
+          return;
+        }
+        state.completedSinceAd = 0;
+        state.pendingNextLevel = nextLvl;
+        if (this.send("show_interstitial", { level: state.level, nextLevel: nextLvl })) {
+          return;
+        }
+        state.pendingNextLevel = null;
+        setupLevel(nextLvl);
+      },
+      requestRemoveAds() {
+        if (state.adsRemoved) {
+          openModal("Reklamsız Sürüm Aktif", "Geçiş reklamları bu cihazda kalıcı olarak kapatıldı.", false);
+          return;
+        }
+        if (this.send("buy_remove_ads")) {
+          return;
+        }
+        openModal(
+          "Reklam Kaldır",
+          "Tek seferlik satın alma ile bölüm geçiş reklamlarını kalıcı olarak kapatabilirsin. Google Play mağaza bağlantısı aktif edildiğinde buradan satın alınacak.",
+          false
+        );
+      }
+    };
+
+    // Flutter tarafından geri çağrılacak köprü fonksiyonları
+    window.GameBridge = {
+      onRewardedEarned() {
+        grantRewardedMoves();
+      },
+      onRewardedFailed() {
+        SoundFX.warn();
+        openModal("Reklam Hazır Değil", "Şu an gösterilecek ödüllü reklam bulunamadı. Biraz sonra tekrar deneyebilirsin.", false);
+      },
+      onInterstitialClosed() {
+        const target = state.pendingNextLevel || (state.level < 50 ? state.level + 1 : 1);
+        state.pendingNextLevel = null;
+        setupLevel(target);
+      },
+      onRemoveAdsPurchased() {
+        state.adsRemoved = true;
+        saveProgress();
+        SoundFX.win();
+        render();
+        openModal("Teşekkürler", "Reklamsız sürüm etkinleştirildi. Bölüm geçiş reklamları kapatıldı.", false);
+      }
     };
 
     function saveProgress() {
@@ -645,6 +733,7 @@
           level: state.level,
           score: state.score,
           stars: state.stars,
+          adsRemoved: state.adsRemoved,
           sound: SoundFX.enabled
         }));
       } catch (_) {}
@@ -658,11 +747,11 @@
         if (parsed && typeof parsed.level === "number") state.level = Math.max(1, Math.min(50, parsed.level));
         if (parsed && typeof parsed.score === "number") state.score = Math.max(0, parsed.score);
         if (parsed && typeof parsed.stars === "number") state.stars = Math.max(0, Math.min(9, parsed.stars));
+        if (parsed && typeof parsed.adsRemoved === "boolean") state.adsRemoved = parsed.adsRemoved;
         if (parsed && typeof parsed.sound === "boolean") SoundFX.enabled = parsed.sound;
       } catch (_) {}
     }
 
-    // Parça düzeni sabit (3x2, 3x3, 4x4, 5x5); hamle sayıları 5, 7, 11, 15, 18
     function getLevelConfig(lvl) {
       if (lvl <= 10) {
         return { tier: "1. KADEME • 3×2", cols: 3, rows: 2, startMoves: 5, adBonusMoves: 1, maxInitialCorrect: 1 };
@@ -1329,7 +1418,7 @@
           {
             label: `🎬 +${cfg.adBonusMoves} Hamle`,
             className: "primary-btn",
-            onClick: () => grantRewardedMoves()
+            onClick: () => AdSystem.requestRewardedMove()
           },
           {
             label: "Yeniden Başla",
@@ -1373,7 +1462,7 @@
               className: "primary-btn",
               onClick: () => {
                 closeModal();
-                setupLevel(nextLvl);
+                AdSystem.requestInterstitialBeforeNext(nextLvl);
               }
             }
           ]
@@ -1407,6 +1496,17 @@
       document.getElementById("rewardBtnLabel").textContent = `🎬 Reklam İzle (+${cfg.adBonusMoves} Hamle)`;
       document.getElementById("rewardChip").textContent = `+${cfg.adBonusMoves} Hamle 🎁`;
       document.getElementById("soundBtn").textContent = SoundFX.enabled ? "🔊 Ses" : "🔇 Kapalı";
+
+      const removeBtn = document.getElementById("removeAdsBtn");
+      if (state.adsRemoved) {
+        removeBtn.textContent = "✓ Reklamsız";
+        removeBtn.classList.remove("gold");
+        removeBtn.classList.add("active-pro");
+      } else {
+        removeBtn.textContent = "Reklam Kaldır";
+        removeBtn.classList.add("gold");
+        removeBtn.classList.remove("active-pro");
+      }
 
       drawPiece(document.getElementById("thumbCanvas"), state.level, 0, 1, 1);
 
@@ -1548,7 +1648,7 @@
     });
 
     document.getElementById("rewardBtn").addEventListener("click", () => {
-      grantRewardedMoves();
+      AdSystem.requestRewardedMove();
     });
 
     document.getElementById("backupBtn").addEventListener("click", () => {
@@ -1559,7 +1659,7 @@
 
     document.getElementById("removeAdsBtn").addEventListener("click", () => {
       SoundFX.tap();
-      openModal("Reklam Kaldır", "Mağaza bağlantısı için hazır.", false);
+      AdSystem.requestRemoveAds();
     });
 
     window.addEventListener("error", function (e) {
