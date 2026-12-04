@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,6 +44,10 @@ class _PuzzleGamePageState extends State<PuzzleGamePage> {
   late final WebViewController _controller;
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
+  bool _isLoadingInterstitial = false;
+  bool _isLoadingRewarded = false;
+  Timer? _interstitialRetryTimer;
+  Timer? _rewardedRetryTimer;
 
   @override
   void initState() {
@@ -66,45 +71,75 @@ class _PuzzleGamePageState extends State<PuzzleGamePage> {
     _controller.runJavaScript(js);
   }
 
+  void _scheduleInterstitialRetry({int seconds = 15}) {
+    _interstitialRetryTimer?.cancel();
+    _interstitialRetryTimer = Timer(Duration(seconds: seconds), () {
+      if (mounted && _interstitialAd == null && !_isLoadingInterstitial) {
+        _loadInterstitialAd();
+      }
+    });
+  }
+
+  void _scheduleRewardedRetry({int seconds = 12}) {
+    _rewardedRetryTimer?.cancel();
+    _rewardedRetryTimer = Timer(Duration(seconds: seconds), () {
+      if (mounted && _rewardedAd == null && !_isLoadingRewarded) {
+        _loadRewardedAd();
+      }
+    });
+  }
+
   void _loadInterstitialAd() {
+    if (_isLoadingInterstitial || _interstitialAd != null) return;
+    _isLoadingInterstitial = true;
+
     InterstitialAd.load(
       adUnitId: _interstitialAdUnitId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (InterstitialAd ad) {
+          _isLoadingInterstitial = false;
+          _interstitialRetryTimer?.cancel();
           _interstitialAd = ad;
           ad.fullScreenContentCallback = FullScreenContentCallback(
             onAdDismissedFullScreenContent: (InterstitialAd ad) {
               ad.dispose();
               _interstitialAd = null;
-              _loadInterstitialAd();
               _runJs(
                 'if (window.GameBridge && typeof window.GameBridge.onInterstitialClosed === "function") { window.GameBridge.onInterstitialClosed(); }',
               );
+              _loadInterstitialAd();
             },
             onAdFailedToShowFullScreenContent: (InterstitialAd ad, AdError error) {
               ad.dispose();
               _interstitialAd = null;
-              _loadInterstitialAd();
               _runJs(
                 'if (window.GameBridge && typeof window.GameBridge.onInterstitialClosed === "function") { window.GameBridge.onInterstitialClosed(); }',
               );
+              _scheduleInterstitialRetry(seconds: 10);
             },
           );
         },
         onAdFailedToLoad: (LoadAdError error) {
+          _isLoadingInterstitial = false;
           _interstitialAd = null;
+          _scheduleInterstitialRetry(seconds: 15);
         },
       ),
     );
   }
 
   void _loadRewardedAd() {
+    if (_isLoadingRewarded || _rewardedAd != null) return;
+    _isLoadingRewarded = true;
+
     RewardedAd.load(
       adUnitId: _rewardedAdUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (RewardedAd ad) {
+          _isLoadingRewarded = false;
+          _rewardedRetryTimer?.cancel();
           _rewardedAd = ad;
           ad.fullScreenContentCallback = FullScreenContentCallback(
             onAdDismissedFullScreenContent: (RewardedAd ad) {
@@ -115,12 +150,17 @@ class _PuzzleGamePageState extends State<PuzzleGamePage> {
             onAdFailedToShowFullScreenContent: (RewardedAd ad, AdError error) {
               ad.dispose();
               _rewardedAd = null;
-              _loadRewardedAd();
+              _runJs(
+                'if (window.GameBridge && typeof window.GameBridge.onRewardedFailed === "function") { window.GameBridge.onRewardedFailed(); }',
+              );
+              _scheduleRewardedRetry(seconds: 10);
             },
           );
         },
         onAdFailedToLoad: (LoadAdError error) {
+          _isLoadingRewarded = false;
           _rewardedAd = null;
+          _scheduleRewardedRetry(seconds: 12);
         },
       ),
     );
@@ -149,10 +189,8 @@ class _PuzzleGamePageState extends State<PuzzleGamePage> {
       }
     } else if (action == 'show_rewarded') {
       if (_rewardedAd != null) {
-        bool earned = false;
         _rewardedAd!.show(
           onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
-            earned = true;
             _runJs(
               'if (window.GameBridge && typeof window.GameBridge.onRewardedEarned === "function") { window.GameBridge.onRewardedEarned(); }',
             );
@@ -169,6 +207,8 @@ class _PuzzleGamePageState extends State<PuzzleGamePage> {
 
   @override
   void dispose() {
+    _interstitialRetryTimer?.cancel();
+    _rewardedRetryTimer?.cancel();
     _interstitialAd?.dispose();
     _rewardedAd?.dispose();
     super.dispose();
