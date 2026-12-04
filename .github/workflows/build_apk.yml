@@ -85,6 +85,41 @@ jobs:
             }
           '
 
+      - name: Configure ProGuard rules for WorkManager and Room
+        run: |
+          node -e '
+            const fs = require("fs");
+            const rulesPath = "android/app/proguard-rules.pro";
+            const rules = [
+              "-keep class androidx.work.** { *; }",
+              "-keep class androidx.room.** { *; }",
+              "-keep class * extends androidx.room.RoomDatabase { *; }",
+              "-keep class * extends androidx.work.Worker { *; }",
+              "-keep class * extends androidx.work.ListenableWorker { *; }",
+              "-dontwarn androidx.work.**",
+              "-dontwarn androidx.room.**"
+            ].join("\n") + "\n";
+
+            fs.writeFileSync(rulesPath, rules, "utf8");
+
+            for (const p of ["android/app/build.gradle.kts", "android/app/build.gradle"]) {
+              if (fs.existsSync(p)) {
+                let s = fs.readFileSync(p, "utf8");
+                if (!s.includes("proguard-rules.pro")) {
+                  s = s.replace(
+                    /release\s*\{/,
+                    "release {\n            proguardFiles(getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\")"
+                  );
+                  s = s.replace(
+                    /release\s*\{/,
+                    "release {\n            proguardFiles getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\""
+                  );
+                  fs.writeFileSync(p, s, "utf8");
+                }
+              }
+            }
+          '
+
       - name: Install dependencies
         run: flutter pub get
 
