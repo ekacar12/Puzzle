@@ -102,21 +102,29 @@ jobs:
 
             fs.writeFileSync(rulesPath, rules, "utf8");
 
-            for (const p of ["android/app/build.gradle.kts", "android/app/build.gradle"]) {
-              if (fs.existsSync(p)) {
-                let s = fs.readFileSync(p, "utf8");
-                if (!s.includes("proguard-rules.pro")) {
-                  s = s.replace(
-                    /release\s*\{/,
-                    "release {\n            proguardFiles(getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\")"
-                  );
-                  s = s.replace(
-                    /release\s*\{/,
-                    "release {\n            proguardFiles getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\""
-                  );
-                  fs.writeFileSync(p, s, "utf8");
-                }
+            const ktsPath = "android/app/build.gradle.kts";
+            if (fs.existsSync(ktsPath)) {
+              let s = fs.readFileSync(ktsPath, "utf8");
+              s = s.replace(/proguardFiles\s+getDefaultProguardFile\([^)]+\),\s*"proguard-rules\.pro"/g, "");
+              if (!s.includes("proguard-rules.pro")) {
+                s = s.replace(
+                  /release\s*\{/,
+                  "release {\n            isMinifyEnabled = true\n            proguardFiles(\n                getDefaultProguardFile(\"proguard-android-optimize.txt\"),\n                \"proguard-rules.pro\"\n            )"
+                );
               }
+              fs.writeFileSync(ktsPath, s, "utf8");
+            }
+
+            const gradlePath = "android/app/build.gradle";
+            if (fs.existsSync(gradlePath)) {
+              let s = fs.readFileSync(gradlePath, "utf8");
+              if (!s.includes("proguard-rules.pro")) {
+                s = s.replace(
+                  /release\s*\{/,
+                  "release {\n            minifyEnabled true\n            proguardFiles getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\""
+                );
+              }
+              fs.writeFileSync(gradlePath, s, "utf8");
             }
           '
 
