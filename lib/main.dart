@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -61,6 +62,10 @@ class _PuzzleGamePageState extends State<PuzzleGamePage> {
       ..loadFlutterAsset('assets/index.html');
   }
 
+  void _runJs(String js) {
+    _controller.runJavaScript(js);
+  }
+
   void _loadInterstitialAd() {
     InterstitialAd.load(
       adUnitId: _interstitialAdUnitId,
@@ -73,11 +78,17 @@ class _PuzzleGamePageState extends State<PuzzleGamePage> {
               ad.dispose();
               _interstitialAd = null;
               _loadInterstitialAd();
+              _runJs(
+                'if (window.GameBridge && typeof window.GameBridge.onInterstitialClosed === "function") { window.GameBridge.onInterstitialClosed(); }',
+              );
             },
             onAdFailedToShowFullScreenContent: (InterstitialAd ad, AdError error) {
               ad.dispose();
               _interstitialAd = null;
               _loadInterstitialAd();
+              _runJs(
+                'if (window.GameBridge && typeof window.GameBridge.onInterstitialClosed === "function") { window.GameBridge.onInterstitialClosed(); }',
+              );
             },
           );
         },
@@ -115,24 +126,43 @@ class _PuzzleGamePageState extends State<PuzzleGamePage> {
     );
   }
 
-  void _handleAdCommand(String command) {
-    if (command == 'show_interstitial') {
+  void _handleAdCommand(String rawMessage) {
+    String action = rawMessage;
+
+    if (rawMessage.startsWith('{')) {
+      try {
+        final decoded = jsonDecode(rawMessage);
+        if (decoded is Map<String, dynamic> && decoded['action'] is String) {
+          action = decoded['action'] as String;
+        }
+      } catch (_) {}
+    }
+
+    if (action == 'show_interstitial') {
       if (_interstitialAd != null) {
         _interstitialAd!.show();
       } else {
         _loadInterstitialAd();
+        _runJs(
+          'if (window.GameBridge && typeof window.GameBridge.onInterstitialClosed === "function") { window.GameBridge.onInterstitialClosed(); }',
+        );
       }
-    } else if (command == 'show_rewarded') {
+    } else if (action == 'show_rewarded') {
       if (_rewardedAd != null) {
+        bool earned = false;
         _rewardedAd!.show(
           onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
-            _controller.runJavaScript(
-              'if (typeof window.onRewardEarned === "function") { window.onRewardEarned(${reward.amount}); }',
+            earned = true;
+            _runJs(
+              'if (window.GameBridge && typeof window.GameBridge.onRewardedEarned === "function") { window.GameBridge.onRewardedEarned(); }',
             );
           },
         );
       } else {
         _loadRewardedAd();
+        _runJs(
+          'if (window.GameBridge && typeof window.GameBridge.onRewardedFailed === "function") { window.GameBridge.onRewardedFailed(); }',
+        );
       }
     }
   }
