@@ -60,6 +60,31 @@ jobs:
             walk("android");
           '
 
+      - name: Configure AdMob Application ID in AndroidManifest
+        run: |
+          node -e '
+            const fs = require("fs");
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            const appId = "ca-app-pub-1701028816131365~2663273347";
+            const metaTag = `        <meta-data\n            android:name="com.google.android.gms.ads.APPLICATION_ID"\n            android:value="${appId}" />`;
+
+            if (fs.existsSync(manifestPath)) {
+              let xml = fs.readFileSync(manifestPath, "utf8");
+              if (xml.includes("com.google.android.gms.ads.APPLICATION_ID")) {
+                xml = xml.replace(
+                  /(<meta-data\s+android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID"\s+android:value=")[^"]*(")/,
+                  `$1${appId}$2`
+                );
+              } else {
+                xml = xml.replace(/<application([^>]*)>/, `<application$1>\n${metaTag}`);
+              }
+              fs.writeFileSync(manifestPath, xml, "utf8");
+              console.log("AdMob APPLICATION_ID configured in AndroidManifest.xml");
+            } else {
+              throw new Error("AndroidManifest.xml not found");
+            }
+          '
+
       - name: Install dependencies
         run: flutter pub get
 
