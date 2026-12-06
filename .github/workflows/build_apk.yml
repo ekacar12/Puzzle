@@ -162,6 +162,77 @@ jobs:
           storeFile=release-key.jks
           EOF
 
+      - name: Configure release signing from key.properties
+        run: |
+          node -e '
+            const fs = require("fs");
+            const propsPath = "android/key.properties";
+            if (!fs.existsSync(propsPath)) {
+              throw new Error("android/key.properties not found");
+            }
+
+            const raw = fs.readFileSync(propsPath, "utf8");
+            const props = {};
+            for (const line of raw.split(/\r?\n/)) {
+              const idx = line.indexOf("=");
+              if (idx > 0) {
+                const k = line.slice(0, idx).trim();
+                const v = line.slice(idx + 1).trim();
+                props[k] = v;
+              }
+            }
+
+            const storeFile = props.storeFile || "release-key.jks";
+            const ktsPath = "android/app/build.gradle.kts";
+            if (fs.existsSync(ktsPath)) {
+              let s = fs.readFileSync(ktsPath, "utf8");
+              if (!s.includes("signingConfigs.create(\"release\")")) {
+                const signingBlock = `
+android {
+    signingConfigs {
+        create("release") {
+            storeFile = file("${storeFile}")
+            storePassword = "${props.storePassword}"
+            keyAlias = "${props.keyAlias}"
+            keyPassword = "${props.keyPassword}"
+        }
+    }
+}
+`;
+                s = s.replace(/buildTypes\s*\{/, `${signingBlock}\n    buildTypes {`);
+                s = s.replace(
+                  /(buildTypes\s*\{[\s\S]*?getByName\("release"\)\s*\{)/,
+                  "$1\n            signingConfig = signingConfigs.getByName(\"release\")"
+                );
+                s = s.replace(
+                  /(buildTypes\s*\{[\s\S]*?release\s*\{)/,
+                  "$1\n            signingConfig = signingConfigs.getByName(\"release\")"
+                );
+                fs.writeFileSync(ktsPath, s, "utf8");
+                console.log("Configured release signing in build.gradle.kts");
+              }
+            }
+
+            const gradlePath = "android/app/build.gradle";
+            if (fs.existsSync(gradlePath)) {
+              let s = fs.readFileSync(gradlePath, "utf8");
+              if (!s.includes("signingConfigs {") || !s.includes("release {")) {
+                if (!s.includes("signingConfigs {")) {
+                  s = s.replace(
+                    /android\s*\{/,
+                    `android {\n    signingConfigs {\n        release {\n            storeFile file("${storeFile}")\n            storePassword "${props.storePassword}"\n            keyAlias "${props.keyAlias}"\n            keyPassword "${props.keyPassword}"\n        }\n    }`
+                  );
+                }
+                s = s.replace(
+                  /(buildTypes\s*\{[\s\S]*?release\s*\{)/,
+                  "$1\n            signingConfig signingConfigs.release"
+                );
+                fs.writeFileSync(gradlePath, s, "utf8");
+                console.log("Configured release signing in build.gradle");
+              }
+            }
+          '
+
       - name: Build signed release AAB
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -169,7 +240,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           flutter build appbundle --release \
-            --build-number=1 \
+            --build-number=2 \
             --build-name=1.0.0
           ls -lh build/app/outputs/bundle/release/app-release.aab
           mkdir -p dist
