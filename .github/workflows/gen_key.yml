@@ -1,1 +1,21 @@
+name: "Generate Keystore Base64"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate JKS and print Base64
+        run: |
+          keytool -genkeypair -v -keystore release-key.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias upload \
+            -storepass "Degistir123!" -keypass "Degistir123!" \
+            -dname "CN=Erdal Kacar, OU=Mobile, O=DokuPuzzle, L=Karamursel, ST=Kocaeli, C=TR"
+          echo "=== BASE64 BASLANGIC ==="
+          base64 -w 0 release-key.jks
+          echo ""
+          echo "=== BASE64 BITIS ==="
 
