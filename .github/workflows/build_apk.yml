@@ -59,7 +59,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          if [ -z "$KEY_BASE64" ]; then
+            echo "HATA: KEY_BASE64 secret bulunamadi veya bos."
+            exit 1
+          fi
           echo "$KEY_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release-key.jks
+          test -s android/app/release-key.jks
           ls -lh android/app/release-key.jks
           cat <<EOF > android/key.properties
           storePassword=$KEYSTORE_PASSWORD
@@ -70,7 +75,7 @@ jobs:
 
       - name: Configure release signing from key.properties
         run: |
-          node -e 'const fs=require("fs"),p=Object.fromEntries(fs.readFileSync("android/key.properties","utf8").split(/\r?\n/).filter(l=>l.includes("=")).map(l=>{const i=l.indexOf("=");return[l.slice(0,i).trim(),l.slice(i+1).trim()];})),sf=p.storeFile||"release-key.jks",kts="android/app/build.gradle.kts",gr="android/app/build.gradle";if(fs.existsSync(kts)){let s=fs.readFileSync(kts,"utf8");if(!s.includes("signingConfigs.create(\"release\")")){const b="android {\n    signingConfigs {\n        create(\"release\") {\n            storeFile = file(\""+sf+"\")\n            storePassword = \""+p.storePassword+"\"\n            keyAlias = \""+p.keyAlias+"\"\n            keyPassword = \""+p.keyPassword+"\"\n        }\n    }\n}\n\n";s=s.replace(/buildTypes\s*\{/,b+"    buildTypes {").replace(/(buildTypes\s*\{[\s\S]*?getByName\("release"\)\s*\{)/,"$1\n            signingConfig = signingConfigs.getByName(\"release\")").replace(/(buildTypes\s*\{[\s\S]*?release\s*\{)/,"$1\n            signingConfig = signingConfigs.getByName(\"release\")");fs.writeFileSync(kts,s,"utf8");}}if(fs.existsSync(gr)){let s=fs.readFileSync(gr,"utf8");if(!s.includes("release {")){if(!s.includes("signingConfigs {"))s=s.replace(/android\s*\{/,"android {\n    signingConfigs {\n        release {\n            storeFile file(\""+sf+"\")\n            storePassword \""+p.storePassword+"\"\n            keyAlias \""+p.keyAlias+"\"\n            keyPassword \""+p.keyPassword+"\"\n        }\n    }");s=s.replace(/(buildTypes\s*\{[\s\S]*?release\s*\{)/,"$1\n            signingConfig signingConfigs.release");fs.writeFileSync(gr,s,"utf8");}}'
+          node -e 'const fs=require("fs"),p=Object.fromEntries(fs.readFileSync("android/key.properties","utf8").split(/\r?\n/).filter(l=>l.includes("=")).map(l=>{const i=l.indexOf("=");return[l.slice(0,i).trim(),l.slice(i+1).trim()];})),sf=p.storeFile||"release-key.jks",kts="android/app/build.gradle.kts",gr="android/app/build.gradle";if(fs.existsSync(kts)){let s=fs.readFileSync(kts,"utf8");if(!s.includes("signingConfigs.create(\"release\")")){const sc="    signingConfigs {\n        create(\"release\") {\n            storeFile = file(\""+sf+"\")\n            storePassword = \""+p.storePassword+"\"\n            keyAlias = \""+p.keyAlias+"\"\n            keyPassword = \""+p.keyPassword+"\"\n        }\n    }\n";s=s.replace(/android\s*\{/,"android {\n"+sc).replace(/(buildTypes\s*\{[\s\S]*?getByName\("release"\)\s*\{)/,"$1\n            signingConfig = signingConfigs.getByName(\"release\")").replace(/(buildTypes\s*\{[\s\S]*?release\s*\{)/,"$1\n            signingConfig = signingConfigs.getByName(\"release\")");fs.writeFileSync(kts,s,"utf8");}}if(fs.existsSync(gr)){let s=fs.readFileSync(gr,"utf8");if(!s.includes("signingConfigs {")){const sc="    signingConfigs {\n        release {\n            storeFile file(\""+sf+"\")\n            storePassword \""+p.storePassword+"\"\n            keyAlias \""+p.keyAlias+"\"\n            keyPassword \""+p.keyPassword+"\"\n        }\n    }\n";s=s.replace(/android\s*\{/,"android {\n"+sc);}s=s.replace(/(buildTypes\s*\{[\s\S]*?release\s*\{)/,"$1\n            signingConfig signingConfigs.release");fs.writeFileSync(gr,s,"utf8");}}'
 
       - name: Build signed release AAB
         env:
